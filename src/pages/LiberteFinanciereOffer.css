@@ -1,0 +1,578 @@
+/* ═══════════════════════════════════════════════════════════════════════
+ * Page de présentation OTO / Tunnel — En route vers la liberté financière
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+.oto-page-root {
+    min-height: 100vh;
+    background: #0b1120;
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
+}
+
+/* ── Barre de progression supérieure ── */
+.oto-progress-bar-wrap {
+    background: #1e293b;
+    border-bottom: 1px solid #334155;
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(8px);
+}
+
+.oto-progress-inner {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.oto-progress-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.oto-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.12);
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(74, 222, 128, 0.25);
+    font-size: 12px;
+}
+
+.oto-progress-track {
+    height: 8px;
+    background: #334155;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.oto-progress-fill {
+    height: 100%;
+    width: 80%;
+    background: linear-gradient(90deg, #38bdf8 0%, #0284c7 50%, #4ade80 100%);
+    border-radius: 999px;
+    animation: pulse-bar 2s infinite ease-in-out;
+}
+
+@keyframes pulse-bar {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 1; filter: brightness(1.2); }
+}
+
+/* ── Conteneur central ── */
+.oto-main-container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 20px 80px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+/* ── 1. Rassurer ── */
+.oto-reassure-box {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(15, 23, 42, 0.6) 100%);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.oto-reassure-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #22c55e;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
+}
+
+.oto-reassure-text h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: #f8fafc;
+    margin: 0 0 4px 0;
+}
+
+.oto-reassure-text p {
+    font-size: 14px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.oto-attention-alert {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #facc15;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* ── 2. Toucher le problème ── */
+.oto-hook-section {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.oto-hook-eyebrow {
+    color: #38bdf8;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.oto-hook-title {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.25;
+    color: #ffffff;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.oto-hook-title .highlight {
+    color: #f43f5e;
+    text-decoration: underline;
+    text-decoration-color: rgba(244, 63, 94, 0.5);
+    text-underline-offset: 6px;
+}
+
+.oto-hook-subtitle {
+    font-size: 17px;
+    color: #cbd5e1;
+    margin: 0 auto;
+    max-width: 650px;
+    line-height: 1.6;
+}
+
+/* ── 3. La vérité dure ── */
+.oto-truth-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-left: 5px solid #f43f5e;
+    border-radius: 16px;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.oto-truth-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #f43f5e;
+    font-weight: 800;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.oto-truth-card p {
+    font-size: 16px;
+    color: #e2e8f0;
+    margin: 0;
+    line-height: 1.65;
+}
+
+.oto-truth-card strong {
+    color: #ffffff;
+}
+
+.oto-truth-quote {
+    background: rgba(15, 23, 42, 0.6);
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-style: italic;
+    color: #cbd5e1;
+    border-left: 3px solid #38bdf8;
+    margin-top: 4px;
+}
+
+/* ── 4. La solution & Mockup ── */
+.oto-solution-card {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid #334155;
+    border-radius: 20px;
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+.oto-book-hero {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.oto-book-visual {
+    flex-shrink: 0;
+    width: 170px;
+    text-align: center;
+}
+
+.oto-book-visual img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.2);
+    transform: perspective(600px) rotateY(-8deg);
+    transition: transform 0.3s ease;
+}
+
+.oto-book-visual img:hover {
+    transform: perspective(600px) rotateY(0deg) scale(1.03);
+}
+
+.oto-book-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.oto-book-tag {
+    font-size: 11px;
+    font-weight: 800;
+    color: #38bdf8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.oto-book-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.oto-book-desc {
+    font-size: 14px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+/* ── 3 Bénéfices ── */
+.oto-benefits-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.oto-benefits-head {
+    font-size: 15px;
+    font-weight: 800;
+    color: #f8fafc;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+}
+
+.oto-benefit-item {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(51, 65, 85, 0.8);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: border-color 0.2s ease;
+}
+
+.oto-benefit-item:hover {
+    border-color: #38bdf8;
+}
+
+.oto-benefit-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
+}
+
+.oto-benefit-icon.stop { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+.oto-benefit-icon.shield { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+.oto-benefit-icon.accounts { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+
+.oto-benefit-content h4 {
+    margin: 0 0 6px 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.oto-benefit-content p {
+    margin: 0;
+    font-size: 14px;
+    color: #cbd5e1;
+    line-height: 1.55;
+}
+
+/* ── 5. L'Offre et CTA ── */
+.oto-offer-box {
+    background: linear-gradient(135deg, rgba(228, 30, 63, 0.12) 0%, rgba(2, 132, 199, 0.12) 100%);
+    border: 2px solid #e41e3f;
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 12px 36px rgba(228, 30, 63, 0.2);
+}
+
+.oto-offer-badge {
+    background: #e41e3f;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.oto-price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 12px;
+}
+
+.oto-price-old {
+    font-size: 20px;
+    color: #64748b;
+    text-decoration: line-through;
+    font-weight: 700;
+}
+
+.oto-price-current {
+    font-size: 44px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1;
+}
+
+.oto-price-unit {
+    font-size: 20px;
+    font-weight: 800;
+    color: #38bdf8;
+}
+
+.oto-offer-note {
+    font-size: 14px;
+    color: #cbd5e1;
+    margin: 0;
+    max-width: 500px;
+}
+
+/* Bouton principal CTA */
+.oto-cta-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 540px;
+    padding: 18px 24px;
+    background: linear-gradient(135deg, #e41e3f 0%, #b91c1c 100%);
+    color: #ffffff !important;
+    border-radius: 14px;
+    text-decoration: none;
+    box-shadow: 0 10px 25px rgba(228, 30, 63, 0.4), 0 0 20px rgba(228, 30, 63, 0.2);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: none;
+}
+
+.oto-cta-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(228, 30, 63, 0.5), 0 0 30px rgba(228, 30, 63, 0.3);
+    filter: brightness(1.08);
+}
+
+.oto-cta-main-text {
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.oto-cta-sub-text {
+    font-size: 12px;
+    opacity: 0.9;
+    font-weight: 500;
+    margin-top: 3px;
+}
+
+/* Réassurance paiement */
+.oto-guarantee-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.oto-guarantee-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ── 6. La sortie ── */
+.oto-decline-section {
+    text-align: center;
+    padding-top: 10px;
+}
+
+.oto-decline-btn {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: underline;
+    cursor: pointer;
+    transition: color 0.15s ease;
+    font-family: inherit;
+    padding: 8px 12px;
+}
+
+.oto-decline-btn:hover {
+    color: #cbd5e1;
+}
+
+/* Modal / Box de confirmation de refus */
+.oto-decline-confirmed {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    animation: fade-in 0.3s ease;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.oto-decline-confirmed h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #f8fafc;
+}
+
+.oto-decline-confirmed p {
+    margin: 0;
+    font-size: 14px;
+    color: #94a3b8;
+    max-width: 500px;
+}
+
+.oto-back-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.oto-link-btn {
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.oto-link-wa {
+    background: #25d366;
+    color: #ffffff;
+}
+
+.oto-link-home {
+    background: #334155;
+    color: #ffffff;
+}
+
+/* ── Footer ── */
+.oto-footer {
+    text-align: center;
+    border-top: 1px solid #1e293b;
+    padding: 24px 16px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .oto-main-container {
+        padding: 20px 16px 60px 16px;
+        gap: 32px;
+    }
+
+    .oto-hook-title {
+        font-size: 24px;
+    }
+
+    .oto-book-hero {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+
+    .oto-book-visual {
+        width: 140px;
+        margin: 0 auto;
+    }
+
+    .oto-cta-main-text {
+        font-size: 16px;
+    }
+
+    .oto-price-current {
+        font-size: 36px;
+    }
+}

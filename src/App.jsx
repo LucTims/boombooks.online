@@ -28,6 +28,7 @@ import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
 import AdminPggi from './pages/AdminPggi';
 import AdminGuard from './components/AdminGuard';
+import LiberteFinanciereOffer from './pages/LiberteFinanciereOffer';
 import { useAnalytics } from './hooks/useAnalytics';
 
 function AuthRedirectHandler() {
@@ -153,6 +154,8 @@ export default function App() {
                             <Route path="/" element={<Landing />} />
                             <Route path="/test-pggi" element={<TestPggi />} />
                             <Route path="/test-pggi/:stage" element={<TestPggi />} />
+                            <Route path="/liberte-financiere" element={<LiberteFinanciereOffer />} />
+                            <Route path="/en-route-vers-la-liberte-financiere" element={<LiberteFinanciereOffer />} />
                             <Route path="/account" element={<AccountV2 />} />
                             <Route path="/read/:bookId" element={<Reader />} />
 
