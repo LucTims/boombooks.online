@@ -4,8 +4,7 @@ import { supabase } from '../lib/supabaseClient';
 import { WHATSAPP_COMMUNITY_URL } from '../lib/landingContent';
 import './LiberteFinanciereOffer.css';
 
-const SHOP_BOOK_URL =
-    'https://boombooks.shop/book/en-route-vers-la-liberte-financiere-boombooks?utm_source=online&utm_medium=tunnel&utm_campaign=500_idees_oto';
+const SHOP_BOOK_URL = 'https://tteskarz.mychariow.shop/liberte-fianciere';
 
 function CheckSvg({ size = 14 }) {
     return (
