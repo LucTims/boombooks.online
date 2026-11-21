@@ -25,95 +25,202 @@ function CheckSvg({ size = 14 }) {
     );
 }
 
-const HARD_TRUTHS = [
+/* Annotations jaune feutre tracées à la main (souligné crayon, encerclé ovale, coup de pinceau) */
+function SketchMark({ variant = 'underline', children, className = '' }) {
+    return (
+        <span className={`lf-sketch lf-sketch--${variant} ${className}`}>
+            <span className="lf-sketch-text">{children}</span>
+            {variant === 'underline' && (
+                <svg
+                    className="lf-sketch-svg lf-sketch-svg--underline"
+                    viewBox="0 0 220 18"
+                    preserveAspectRatio="none"
+                    fill="none"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M3 10.5C58 5.2 146 4.8 216 9.5"
+                        stroke="#FACC15"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                    />
+                    <path
+                        d="M12 14.2C72 10.4 152 10.2 211 13.8"
+                        stroke="#F5B800"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        opacity="0.9"
+                    />
+                    <path
+                        d="M28 7.5C86 4.2 148 4.4 196 6.8"
+                        stroke="#FDE047"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                        opacity="0.85"
+                    />
+                </svg>
+            )}
+            {variant === 'circle' && (
+                <svg
+                    className="lf-sketch-svg lf-sketch-svg--circle"
+                    viewBox="0 0 220 96"
+                    preserveAspectRatio="none"
+                    fill="none"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M24 22C68 5 178 6 206 32C223 48 212 76 168 85C116 95 36 90 14 68C-2 52 12 22 66 13C118 4 188 12 204 38"
+                        stroke="#FACC15"
+                        strokeWidth="3.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                    <path
+                        d="M18 34C48 11 164 10 198 34C216 47 204 74 152 84C98 94 28 84 12 60"
+                        stroke="#F5B800"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        opacity="0.85"
+                    />
+                </svg>
+            )}
+            {variant === 'brush' && (
+                <svg
+                    className="lf-sketch-svg lf-sketch-svg--brush"
+                    viewBox="0 0 260 22"
+                    preserveAspectRatio="none"
+                    fill="none"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M4 13.5C64 8.2 178 7.2 254 11.2"
+                        stroke="#FACC15"
+                        strokeWidth="11"
+                        strokeLinecap="round"
+                    />
+                    <path
+                        d="M14 15.8C82 12.2 184 10.6 244 13.5"
+                        stroke="#F5B800"
+                        strokeWidth="4.5"
+                        strokeLinecap="round"
+                        opacity="0.6"
+                    />
+                    <path
+                        d="M172 10.5C204 9.5 232 9.8 256 12.2"
+                        stroke="#FFFFFF"
+                        strokeWidth="1.8"
+                        strokeDasharray="6 8"
+                        strokeLinecap="round"
+                        opacity="0.45"
+                    />
+                </svg>
+            )}
+        </span>
+    );
+}
+
+/* Hexagone plein bicolore (style étapes numérotées avec légère facette diagonale) */
+function StepHexagon({ num, primary, shade }) {
+    return (
+        <div className="lf-step-hex" aria-hidden="true">
+            <svg viewBox="0 0 100 112" fill="none">
+                <polygon points="50,2 97,29 97,83 50,110 3,83 3,29" fill={primary} />
+                <polygon points="50,2 97,29 97,83 50,110" fill={shade} opacity="0.22" />
+            </svg>
+            <span className="lf-step-hex-num">{num}</span>
+        </div>
+    );
+}
+
+function BenefitIcon({ type }) {
+    if (type === 'save') {
+        return (
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v10" />
+                <path d="M15 9.5a3 3 0 0 0-3-1.5c-1.7 0-3 .9-3 2s1.3 2 3 2 3 .9 3 2-1.3 2-3 2a3 3 0 0 1-3-1.5" />
+            </svg>
+        );
+    }
+    if (type === 'manage') {
+        return (
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <line x1="9" y1="15" x2="15" y2="15" />
+            </svg>
+        );
+    }
+    return (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+            <polyline points="17 6 23 6 23 12" />
+        </svg>
+    );
+}
+
+const THREE_TIPS = [
     {
-        image: '/images/tunnel/truth-01-leaks.jpg',
-        alt: 'Jeune professionnel africain vérifiant ses dépenses sur son téléphone',
-        title: 'Le 15 du mois',
-        tag: 'Fuites invisibles',
-        lead: 'L’argent que tu gagnes aujourd’hui ',
-        accent: 'disparaît sans laisser de trace.',
-        tail: ' Sans épargne réelle, la meilleure idée reste bloquée dans un cahier.',
+        num: '1',
+        label: 'Astuce 1',
+        primary: '#0073C6',
+        shade: '#004E8A',
+        text: 'Fais un bilan de toutes tes entrées d’argent, absolument toutes : même si c’est ton gars ou ta go, note‑les.',
     },
     {
-        image: '/images/tunnel/truth-02-capital.jpg',
-        alt: 'Entrepreneure africaine organisant son plan financier au bureau',
-        title: 'Le faux capital',
-        tag: 'Illusion',
-        lead: 'Attendre un prêt ou un investisseur te paralyse. ',
-        accent: 'Ton premier capital est déjà dans tes mains :',
-        tail: ' c’est l’argent que tu arrêtes de gaspiller chaque mois.',
+        num: '2',
+        label: 'Astuce 2',
+        primary: '#00B5D8',
+        shade: '#00829B',
+        text: 'Analyse toutes tes sorties d’argent, absolument toutes : même l’argent de transport, note‑le.',
     },
     {
-        image: '/images/tunnel/truth-03-business.jpg',
-        alt: 'Entrepreneur africain gérant sa boutique moderne avec une tablette',
-        title: 'La caisse unique',
-        tag: 'Piège n°1',
-        lead: 'Mélanger ta poche personnelle et ton activité ',
-        accent: 'détruit la majorité des jeunes business.',
-        tail: ' Sans règles financières avant le jour 1, le projet s’effondre vite.',
+        num: '3',
+        label: 'Astuce 3',
+        primary: '#10B981',
+        shade: '#047857',
+        text: 'Compte toutes les personnes capables de te prêter de l’argent : même ta mère, note‑les.',
     },
 ];
 
-const SOLUTION_CARDS = [
+const BOOK_BENEFITS = [
     {
-        step: 'Bénéfice 01',
-        title: 'Stopper les fuites d’argent',
-        before: 'Repère exactement où part chaque franc et ',
-        bold: 'dégage ton premier capital de démarrage',
-        after: ' sur tes revenus actuels, sans emprunter à personne.',
-        image: '/images/pggi/pggi-03-gerer.jpg',
-        alt: 'Couple africain suivant son budget sur smartphone',
+        icon: 'save',
+        title: 'Épargner',
+        text: 'Mettre de côté régulièrement avec une méthode simple, même si tu gagnes très peu aujourd’hui.',
     },
     {
-        step: 'Bénéfice 02',
-        title: 'Bâtir ton fonds de sécurité',
-        before: 'Ne lance jamais un projet le ventre vide : crée un ',
-        bold: 'coussin qui protège ton loyer et ta famille',
-        after: ' pendant que ton activité démarre.',
-        image: '/images/pggi/pggi-02-gagner.jpg',
-        alt: 'Entrepreneur africain travaillant sereinement sur ordinateur',
+        icon: 'manage',
+        title: 'Gérer ce que tu as déjà',
+        text: 'Stopper les fins de mois à zéro et donner un rôle précis à chaque franc qui passe entre tes mains.',
     },
     {
-        step: 'Bénéfice 03',
-        title: 'Séparer ta poche du business',
-        before: 'Applique la ',
-        bold: 'méthode simple des 3 comptes',
-        after: ' pour ne plus jamais piocher dans la caisse de ton futur commerce.',
-        image: '/images/pggi/pggi-04-investir.jpg',
-        alt: 'Dirigeant africain consultant la croissance de son capital sur tablette',
-    },
-    {
-        step: 'Et dès ce soir ?',
-        title: 'Passer de l’idée à l’action',
-        before: 'Combine tes ',
-        bold: '500 idées de business',
-        after: ' avec une vraie discipline de trésorerie pour lancer sur des bases solides.',
-        image: '/images/login-cover.png',
-        alt: 'Lectrice africaine lisant un livre numérique chez elle',
+        icon: 'fund',
+        title: 'Créer ton fonds pour lancer ton business',
+        text: 'Constituer pas à pas ton vrai capital de démarrage sans dépendre d’un prêt bancaire.',
     },
 ];
 
 const FAQ_ITEMS = [
     {
-        q: 'Est-ce que je reçois quand même mon livre gratuit « 500 Idées de business » ?',
-        a: 'Oui, bien sûr. Ton guide gratuit est déjà en cours d’acheminement. Cette page est simplement une proposition complémentaire : libre à toi de la prendre ou de cliquer sur « Non merci » en dessous.',
+        q: 'Est-ce que je vais quand même recevoir mon livre gratuit « 500 Idées de business » ?',
+        a: 'Oui, bien sûr. Ton livre gratuit est déjà en cours d’envoi et arrive dans les 5 prochaines minutes. Ce livre est simplement un complément pour t’aider à réunir ton capital.',
     },
     {
-        q: 'Comment vais-je recevoir « En route vers la liberté financière » après paiement ?',
-        a: 'L’accès est immédiat. Dès que ton règlement de 655 FCFA est validé sur la boutique BoomBooks, le livre numérique est débloqué instantanément dans ton espace et lisible sur ton téléphone ou ton ordinateur.',
+        q: 'Comment je reçois « En route vers la liberté financière » après paiement ?',
+        a: 'L’accès est immédiat. Dès que ton paiement de 655 FCFA est validé sur la boutique BoomBooks, tu peux le lire tout de suite sur ton téléphone ou ton ordinateur.',
     },
     {
         q: 'Quels moyens de paiement sont acceptés ?',
-        a: 'Tu peux régler facilement par Mobile Money (Orange Money, MTN MoMo, Wave, Moov Money selon ton pays) ou par carte bancaire.',
+        a: 'Tu peux payer par Mobile Money (Orange Money, MTN MoMo, Wave, Moov Money selon ton pays) ou par carte bancaire.',
     },
     {
-        q: 'Je n’ai pas encore lancé de business, est-ce que ce livre est pour moi ?',
-        a: 'C’est justement le meilleur moment pour le lire. Mettre de l’ordre dans ton budget avant de lancer t’évite de brûler tes économies ou de bloquer ton projet faute de trésorerie.',
+        q: 'Et si je gagne très peu en ce moment ?',
+        a: 'C’est justement pour ça que ce livre existe. Il te montre comment réorganiser ce que tu gagnes déjà, même peu, pour dégager ton premier fonds de démarrage.',
     },
     {
-        q: 'Pourquoi ce livre ne coûte que 655 FCFA ?',
-        a: 'La mission de BoomBooks est de rendre l’éducation financière accessible au plus grand nombre en Afrique francophone. 655 FCFA, c’est moins qu’un repas rapide, pour une méthode que tu utiliseras toute ta vie.',
+        q: 'Pourquoi le livre est-il à 655 FCFA ?',
+        a: 'C’est notre prix de lancement pour permettre à un maximum de futurs entrepreneurs en Afrique francophone de démarrer sur des bases financières solides.',
     },
 ];
 
@@ -122,21 +229,21 @@ export default function LiberteFinanciereOffer() {
     const [openFaq, setOpenFaq] = useState(0);
 
     useEffect(() => {
-        document.title = 'Ton livre arrive · En route vers la liberté financière | BoomBooks';
+        document.title = 'Merci · Ton livre gratuit arrive | BoomBooks';
         window.scrollTo(0, 0);
     }, []);
 
-    const handleAccept = () => {
+    const trackChoice = (choice) => {
         try {
-            sessionStorage.setItem('bb_oto_accepted', 'true');
+            sessionStorage.setItem(`bb_oto_${choice}`, 'true');
             const sid = sessionStorage.getItem('bb_session_id');
             if (sid) {
                 supabase
                     .from('page_views')
                     .insert({
-                        path: '/liberte-financiere#accepted',
+                        path: `/liberte-financiere#${choice}`,
                         session_id: sid,
-                        traffic_source: 'tunnel_accept',
+                        traffic_source: `tunnel_${choice}`,
                         duration_seconds: 0,
                     })
                     .then(() => {})
@@ -148,346 +255,68 @@ export default function LiberteFinanciereOffer() {
     };
 
     const handleDecline = () => {
-        try {
-            sessionStorage.setItem('bb_oto_declined', 'true');
-            const sid = sessionStorage.getItem('bb_session_id');
-            if (sid) {
-                supabase
-                    .from('page_views')
-                    .insert({
-                        path: '/liberte-financiere#declined',
-                        session_id: sid,
-                        traffic_source: 'tunnel_decline',
-                        duration_seconds: 0,
-                    })
-                    .then(() => {})
-                    .catch(() => {});
-            }
-        } catch {
-            /* ignore */
-        }
+        trackChoice('declined');
         setDeclined(true);
     };
 
     return (
         <div className="lf-page">
-            {/* ── Barre de navigation sticky ultra-épurée ── */}
-            <header className="lf-nav">
-                <div className="lf-nav-inner">
-                    <Link to="/" className="lf-brand">
-                        BoomBooks<span className="lf-dot">.</span>
-                    </Link>
-
-                    <nav className="lf-nav-links" aria-label="Sections de la page">
-                        <a href="#verite">La vérité</a>
-                        <a href="#solution">Les 3 bénéfices</a>
-                        <a href="#offre">L’offre 655 FCFA</a>
-                        <a href="#faq">FAQ</a>
-                    </nav>
-
-                    <a href="#offre" className="lf-nav-cta">
-                        Obtenir le livre
-                        <span aria-hidden="true">→</span>
-                    </a>
-                </div>
-            </header>
-
             <main>
-                {/* ── HERO : 1. Rassurer + 2. Toucher le problème + Grand Visuel Photo/Livre ── */}
-                <section className="lf-hero">
+                {/* ── 1. MERCI + LIVRE ARRIVE + ACCROCHE + IMAGE CAPITAL + CONSTAT ── */}
+                <section className="lf-top-hero">
                     <div className="lf-container">
-                        <div className="lf-hero-top-pills">
-                            {/* Étape 1 : Rassurer */}
-                            <div className="lf-reassure-pill" role="status">
-                                <span className="lf-reassure-check" aria-hidden="true">
-                                    <CheckSvg size={13} />
-                                </span>
-                                <span>
-                                    Ton livre gratuit « 500 Idées de business » arrive.
-                                </span>
-                                <span className="lf-reassure-sub">
-                                    · Lis ceci pendant l’envoi
-                                </span>
-                            </div>
-
-                            {/* Preuve lecteurs (avatars chevauchés) */}
-                            <div className="lf-proof-row">
-                                <div className="lf-avatars" aria-hidden="true">
-                                    <img src="/images/landing/hero-homme.webp" alt="" />
-                                    <img src="/images/landing/hero-femme.webp" alt="" />
-                                    <img src="/images/pggi/pggi-01-penser.jpg" alt="" />
-                                    <img src="/images/pggi/pggi-02-gagner.jpg" alt="" />
-                                </div>
-                                <span>
-                                    4.9 <span className="lf-proof-star">★</span>{' '}
-                                    <span className="lf-proof-muted">sur BoomBooks Afrique</span>
-                                </span>
-                            </div>
-                        </div>
-
-                        {/* Étape 2 : Toucher le problème */}
-                        <h1 className="lf-h1">
-                            Tu as 500 idées de business.
-                            <br />
-                            Avec <span className="lf-accent">quel argent</span> vas&#8209;tu{' '}
-                            <span className="lf-accent">lancer ?</span>
+                        <h1 className="lf-merci-title">
+                            Merci<span className="lf-dot">.</span>
                         </h1>
 
-                        <p className="lf-hero-subtitle">
-                            L’idée n’a jamais été le problème. Ce qui bloque la majorité des futurs entrepreneurs,
-                            c’est <strong>l’argent qui fuit chaque mois</strong> avant même d’avoir réuni leur{' '}
-                            <strong>premier capital</strong>.
-                        </p>
-
-                        {/* Grand Visuel 16:9 éditorial (remplace la vidéo par des images studio) */}
-                        <div className="lf-hero-stage">
-                            <div className="lf-stage-photo">
-                                <img
-                                    src="/images/landing/mission-lecture.webp"
-                                    alt="Jeunes entrepreneurs africains préparant leur budget avec BoomBooks"
-                                />
-                                <div className="lf-stage-caption">
-                                    <span className="lf-stage-caption-dot" aria-hidden="true" />
-                                    <p>
-                                        <strong>Avant de choisir ton business :</strong> apprends à garder l’argent que
-                                        tu gagnes déjà pour financer ton lancement.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="lf-stage-book-panel">
-                                <span className="lf-stage-book-tag">Guide pratique · BoomBooks</span>
-                                <img
-                                    src="/images/landing/livre-liberte-financiere.webp"
-                                    alt="Couverture du livre En route vers la liberté financière"
-                                    className="lf-stage-book-cover"
-                                />
-                                <div className="lf-stage-book-meta">
-                                    <h3>En route vers la liberté financière</h3>
-                                    <p>Format numérique · Lecture immédiate · 655 FCFA</p>
-                                </div>
-                                <a href="#offre" className="lf-stage-cta">
-                                    Découvrir l’offre à 655 FCFA
-                                    <span aria-hidden="true">→</span>
-                                </a>
-                            </div>
-                        </div>
-
-                        {/* Bandeau de confiance monochrome */}
-                        <div className="lf-trust-strip" aria-label="Moyens d’accès et paiement">
-                            <div className="lf-trust-items">
-                                <span>Orange Money</span>
-                                <span>MTN MoMo</span>
-                                <span>Wave</span>
-                                <span>Moov Money</span>
-                                <span>Carte Bancaire</span>
-                                <span>Accès Immédiat</span>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                {/* ── SECTION 2 : LA VÉRITÉ DURE (3 cartes photos verticales éditoriales) ── */}
-                <section id="verite" className="lf-section">
-                    <div className="lf-container">
-                        <div className="lf-section-head">
-                            <span className="lf-eyebrow">LA VÉRITÉ DURE</span>
-                            <h2 className="lf-h2">
-                                L’idée n’est pas le problème<span className="lf-dot">.</span>
-                            </h2>
-                            <p className="lf-lead">
-                                Chaque jour, des milliers de personnes téléchargent des idées de business… et ne lancent
-                                jamais rien. <strong>Voici pourquoi l’argent fuit avant le départ.</strong>
-                            </p>
-                        </div>
-
-                        <div className="lf-truth-grid">
-                            {HARD_TRUTHS.map((item) => (
-                                <article key={item.title} className="lf-truth-card">
-                                    <div className="lf-truth-media">
-                                        <img src={item.image} alt={item.alt} loading="lazy" />
-                                    </div>
-                                    <div className="lf-truth-body">
-                                        <div className="lf-truth-top">
-                                            <h3>{item.title}</h3>
-                                            <span className="lf-truth-tag">{item.tag}</span>
-                                        </div>
-                                        <p>
-                                            {item.lead}
-                                            <strong>{item.accent}</strong>
-                                            {item.tail}
-                                        </p>
-                                    </div>
-                                </article>
-                            ))}
-                        </div>
-
-                        <div className="lf-truth-banner">
-                            <p>
-                                Le premier capital d’un entrepreneur en Afrique ne vient ni d’une banque ni d’un miracle :{' '}
-                                <span className="lf-accent">
-                                    il vient de l’argent que tu arrêtes de laisser fuir chaque mois.
+                        <div className="lf-merci-box" role="status">
+                            <p className="lf-merci-line1">
+                                <span className="lf-merci-check">
+                                    <CheckSvg size={13} />
                                 </span>
+                                <span>Ton livre gratuit arrive dans 5 minutes.</span>
                             </p>
-                        </div>
-                    </div>
-                </section>
-
-                {/* ── SECTION 3 : LA SOLUTION — 3 BÉNÉFICES + PASSAGE À L’ACTION (Grille 2×2) ── */}
-                <section id="solution" className="lf-section" style={{ paddingTop: 24 }}>
-                    <div className="lf-container">
-                        <div className="lf-section-head">
-                            <span className="lf-eyebrow">LA SOLUTION</span>
-                            <h2 className="lf-h2">
-                                Ce que ce livre change pour toi<span className="lf-dot">.</span>
-                            </h2>
-                            <p className="lf-lead">
-                                <strong>En route vers la liberté financière</strong> te donne une méthode simple, claire
-                                et concrète pour reprendre la main sur ton budget avant de te lancer.
-                            </p>
+                            <p className="lf-merci-line2">Lis ceci en attendant.</p>
                         </div>
 
-                        <div className="lf-process-grid">
-                            {SOLUTION_CARDS.map((card) => (
-                                <article key={card.step} className="lf-process-card">
-                                    <div>
-                                        <div className="lf-process-step">{card.step}</div>
-                                        <h3>{card.title}</h3>
-                                        <p>
-                                            {card.before}
-                                            <strong>{card.bold}</strong>
-                                            {card.after}
-                                        </p>
-                                    </div>
-                                    <div className="lf-process-visual">
-                                        <img src={card.image} alt={card.alt} loading="lazy" />
-                                    </div>
-                                </article>
-                            ))}
-                        </div>
-                    </div>
-                </section>
+                        <h2 className="lf-hook-h2">
+                            <span className="lf-hook-l1">
+                                Tu as maintenant <SketchMark variant="underline">500 idées</SketchMark>.
+                            </span>
+                            <span className="lf-hook-l2">
+                                Mais avec <span className="lf-accent">quel argent</span>
+                            </span>
+                            <span className="lf-hook-l3">
+                                vas&#8209;tu <span className="lf-accent">te lancer&#8239;?</span>
+                            </span>
+                        </h2>
 
-                {/* ── SECTION 4 : L’OFFRE 655 FCFA + SORTIE « NON MERCI » ── */}
-                <section id="offre" className="lf-offer-section">
-                    <div className="lf-container">
-                        <div className="lf-offer-card">
-                            <div className="lf-offer-head">
-                                <span className="lf-eyebrow">L’OFFRE SPÉCIALE</span>
-                                <h2 className="lf-h2">
-                                    Passe à l’action dès aujourd’hui<span className="lf-dot">.</span>
-                                </h2>
-                                <p className="lf-lead">
-                                    Obtiens ton exemplaire numérique de <strong>En route vers la liberté financière</strong>{' '}
-                                    avant d’ouvrir ton guide des 500 idées.
-                                </p>
-                            </div>
-
-                            <div className="lf-offer-grid">
-                                <div className="lf-offer-book-box">
-                                    <img
-                                        src="/images/landing/livre-liberte-financiere.webp"
-                                        alt="En route vers la liberté financière — BoomBooks"
-                                        loading="lazy"
-                                    />
-                                    <span className="lf-offer-book-caption">
-                                        Format PDF · Lecture sur téléphone et ordinateur
-                                    </span>
-                                </div>
-
-                                <div className="lf-offer-details">
-                                    <ul className="lf-checklist">
-                                        <li>
-                                            <span className="lf-check-ico" aria-hidden="true">
-                                                <CheckSvg size={13} />
-                                            </span>
-                                            <span>
-                                                <strong>Le livre complet</strong> pour stopper les fuites d’argent et
-                                                constituer ton capital de départ.
-                                            </span>
-                                        </li>
-                                        <li>
-                                            <span className="lf-check-ico" aria-hidden="true">
-                                                <CheckSvg size={13} />
-                                            </span>
-                                            <span>
-                                                <strong>Adapté aux réalités en FCFA</strong> : salaire, petites rentrées,
-                                                imprévus familiaux et fonds d’urgence.
-                                            </span>
-                                        </li>
-                                        <li>
-                                            <span className="lf-check-ico" aria-hidden="true">
-                                                <CheckSvg size={13} />
-                                            </span>
-                                            <span>
-                                                <strong>La règle des 3 comptes</strong> pour ne jamais mélanger ton argent
-                                                personnel et celui de ton futur business.
-                                            </span>
-                                        </li>
-                                        <li>
-                                            <span className="lf-check-ico" aria-hidden="true">
-                                                <CheckSvg size={13} />
-                                            </span>
-                                            <span>
-                                                <strong>Accès immédiat</strong> dès validation du paiement sur BoomBooks.
-                                            </span>
-                                        </li>
-                                    </ul>
-
-                                    <div className="lf-price-block">
-                                        <div className="lf-price-left">
-                                            <span className="lf-price-old">3 000 FCFA</span>
-                                            <span className="lf-price-now">655 FCFA</span>
-                                        </div>
-                                        <span className="lf-price-badge">Offre spéciale</span>
-                                    </div>
-
-                                    <a
-                                        href={SHOP_BOOK_URL}
-                                        onClick={handleAccept}
-                                        className="lf-primary-cta"
-                                    >
-                                        <span>Oui, je veux le livre à 655 FCFA</span>
-                                        <span aria-hidden="true">→</span>
-                                    </a>
-
-                                    <p className="lf-pay-note">
-                                        Paiement sécurisé · Orange Money, MTN MoMo, Wave, Moov & Carte bancaire
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Étape 6 : La sortie */}
-                        <div className="lf-decline-wrap">
+                        {/* Sortie discrète placée entre l’accroche et l’image */}
+                        <div className="lf-hero-decline">
                             {!declined ? (
-                                <button
-                                    type="button"
-                                    className="lf-decline-btn"
-                                    onClick={handleDecline}
-                                >
+                                <button type="button" className="lf-decline-btn" onClick={handleDecline}>
                                     Non merci, je veux seulement mon livre gratuit.
                                 </button>
                             ) : (
-                                <div className="lf-decline-box" role="status">
+                                <div className="lf-decline-msg" role="status">
                                     <span
-                                        className="lf-reassure-check"
-                                        style={{ width: 38, height: 38, margin: '0 auto 6px auto' }}
-                                        aria-hidden="true"
+                                        className="lf-merci-check"
+                                        style={{ width: 32, height: 32, margin: '0 auto' }}
                                     >
-                                        <CheckSvg size={20} />
+                                        <CheckSvg size={16} />
                                     </span>
                                     <h3>C’est bien noté !</h3>
                                     <p>
-                                        Ton livre gratuit « 500 Idées de business à lancer » est en cours d’acheminement.
-                                        Vérifie ta boîte mail et tes messages dans quelques minutes.
+                                        Ton livre gratuit « 500 Idées de business » arrive dans quelques minutes.
+                                        Vérifie ta boîte mail et tes messages.
                                     </p>
                                     <div className="lf-decline-actions">
                                         <a
                                             href={WHATSAPP_COMMUNITY_URL}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="lf-btn-dark"
+                                            className="lf-btn-dark-cta"
+                                            style={{ padding: '10px 18px', fontSize: 13.5 }}
                                         >
                                             Rejoindre BoomBooks sur WhatsApp →
                                         </a>
@@ -498,13 +327,193 @@ export default function LiberteFinanciereOffer() {
                                 </div>
                             )}
                         </div>
+
+                        <div className="lf-capital-frame">
+                            <img
+                                src="/images/tunnel/capital-hero.jpg"
+                                alt="Jeune entrepreneur africain planifiant son capital de départ"
+                            />
+                            <div className="lf-capital-vignette" aria-hidden="true" />
+                        </div>
+
+                        <p className="lf-truth-statement">
+                            On le sait tous : l’<span className="lf-blue">idée</span> n’a jamais été le problème. Ce
+                            qui bloque la majorité des futurs entrepreneurs, c’est le{' '}
+                            <SketchMark variant="circle" className="lf-accent">
+                                capital
+                            </SketchMark>
+                            .
+                        </p>
                     </div>
                 </section>
 
-                {/* ── SECTION 5 : FAQ ACCORDÉON (style exact 48-heures) ── */}
-                <section id="faq" className="lf-faq-section">
+                {/* ── 2. LES 3 ASTUCES EN LISTE VERTICALE (HEXAGONES PLEINS NUMÉROTÉS) ── */}
+                <section className="lf-section">
                     <div className="lf-container">
-                        <div className="lf-section-head" style={{ marginBottom: 40 }}>
+                        <div className="lf-section-head">
+                            <h2 className="lf-h2">
+                                Alors voici 3 astuces pour avoir ton{' '}
+                                <SketchMark variant="brush">capital de départ</SketchMark>
+                                <span className="lf-dot">.</span>
+                            </h2>
+                        </div>
+
+                        <div className="lf-steps-list">
+                            {THREE_TIPS.map((tip) => (
+                                <div key={tip.num} className="lf-step-row">
+                                    <StepHexagon num={tip.num} primary={tip.primary} shade={tip.shade} />
+                                    <div className="lf-step-body">
+                                        <span className="lf-step-label">{tip.label}</span>
+                                        <p className="lf-step-text">{tip.text}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* ── 3. TRANSITION + LIVRE + 1ER BOUTON ── */}
+                <section className="lf-section">
+                    <div className="lf-container">
+                        <div className="lf-transition-wrap">
+                            <p>
+                                Ces 3 astuces sont juste un début. Si tu veux aller plus loin et résoudre vraiment ton
+                                problème de capital, nous avons écrit le livre{' '}
+                                <strong>En route vers la liberté financière</strong>.
+                            </p>
+                            <p>
+                                Il te donne les <strong>astuces et méthodes concrètes de la vie de tous les jours</strong>{' '}
+                                pour te créer ton capital afin de lancer ton business,{' '}
+                                <strong>même si tu gagnes très peu</strong>.
+                            </p>
+                        </div>
+
+                        <div className="lf-book-row">
+                            <div className="lf-book-cover-wrap">
+                                <img
+                                    src="/images/landing/livre-liberte-financiere.webp"
+                                    alt="Couverture du livre En route vers la liberté financière"
+                                    loading="lazy"
+                                />
+                            </div>
+                            <div className="lf-book-copy">
+                                <h3>En route vers la liberté financière</h3>
+                                <p>
+                                    Le guide pratique qui te montre pas à pas comment assainir tes finances, réunir ton
+                                    capital et préparer le lancement de ton activité.
+                                </p>
+                                <a
+                                    href={SHOP_BOOK_URL}
+                                    onClick={() => trackChoice('accepted_top')}
+                                    className="lf-btn-dark-cta"
+                                >
+                                    <span>Obtenir le livre</span>
+                                    <span aria-hidden="true">→</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ── 4. LES 3 BÉNÉFICES (SANS CASES) ── */}
+                <section className="lf-section">
+                    <div className="lf-container">
+                        <div className="lf-section-head">
+                            <h2 className="lf-h2">
+                                Dans ce livre, tu vas apprendre à<span className="lf-dot">…</span>
+                            </h2>
+                        </div>
+
+                        <div className="lf-benefits-list">
+                            {BOOK_BENEFITS.map((b) => (
+                                <div key={b.title} className="lf-benefit-row">
+                                    <div className="lf-benefit-ico">
+                                        <BenefitIcon type={b.icon} />
+                                    </div>
+                                    <div>
+                                        <h3>{b.title}</h3>
+                                        <p>{b.text}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* ── 5. PRIX DE LANCEMENT 655 FCFA + BOUTON (SANS CASE) ── */}
+                <section id="offre" className="lf-section">
+                    <div className="lf-container">
+                        <div className="lf-price-block">
+                            <span className="lf-launch-pill">Prix de lancement</span>
+
+                            <div className="lf-price-row">
+                                <span className="lf-price-old">3 000 FCFA</span>
+                                <span className="lf-price-now">
+                                    <SketchMark variant="circle">655 FCFA</SketchMark>
+                                </span>
+                            </div>
+
+                            <p className="lf-price-sub">
+                                Le livre <strong>En route vers la liberté financière</strong> est actuellement au prix
+                                de lancement de <strong>655 FCFA</strong>. Accès immédiat sur téléphone et ordinateur.
+                            </p>
+
+                            <a
+                                href={SHOP_BOOK_URL}
+                                onClick={() => trackChoice('accepted_offer')}
+                                className="lf-primary-cta"
+                            >
+                                <span>Obtenir le livre maintenant</span>
+                                <span aria-hidden="true">→</span>
+                            </a>
+
+                            <p className="lf-pay-note">
+                                Paiement sécurisé · Orange Money, MTN MoMo, Wave, Moov & Carte bancaire
+                            </p>
+
+                            <div className="lf-decline-wrap">
+                                {!declined ? (
+                                    <button type="button" className="lf-decline-btn" onClick={handleDecline}>
+                                        Non merci, je veux seulement mon livre gratuit.
+                                    </button>
+                                ) : (
+                                    <div className="lf-decline-msg" role="status">
+                                        <span
+                                            className="lf-merci-check"
+                                            style={{ width: 34, height: 34, margin: '0 auto' }}
+                                        >
+                                            <CheckSvg size={17} />
+                                        </span>
+                                        <h3>C’est bien noté !</h3>
+                                        <p>
+                                            Ton livre gratuit « 500 Idées de business » arrive dans quelques minutes.
+                                            Vérifie ta boîte mail et tes messages.
+                                        </p>
+                                        <div className="lf-decline-actions">
+                                            <a
+                                                href={WHATSAPP_COMMUNITY_URL}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="lf-btn-dark-cta"
+                                                style={{ padding: '10px 18px', fontSize: 13.5 }}
+                                            >
+                                                Rejoindre BoomBooks sur WhatsApp →
+                                            </a>
+                                            <Link to="/" className="lf-btn-outline">
+                                                Retour à l’accueil
+                                            </Link>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ── 6. FAQ ── */}
+                <section id="faq" className="lf-section">
+                    <div className="lf-container">
+                        <div className="lf-section-head" style={{ marginBottom: 24 }}>
                             <h2 className="lf-h2">
                                 FAQ<span className="lf-dot">.</span>
                             </h2>
@@ -514,10 +523,7 @@ export default function LiberteFinanciereOffer() {
                             {FAQ_ITEMS.map((item, idx) => {
                                 const isOpen = openFaq === idx;
                                 return (
-                                    <div
-                                        key={item.q}
-                                        className={`lf-faq-item${isOpen ? ' is-open' : ''}`}
-                                    >
+                                    <div key={item.q} className={`lf-faq-item${isOpen ? ' is-open' : ''}`}>
                                         <button
                                             type="button"
                                             className="lf-faq-trigger"
@@ -527,18 +533,41 @@ export default function LiberteFinanciereOffer() {
                                             <span>{item.q}</span>
                                             <span className="lf-faq-plus" aria-hidden="true">+</span>
                                         </button>
-                                        {isOpen && (
-                                            <div className="lf-faq-panel">{item.a}</div>
-                                        )}
+                                        {isOpen && <div className="lf-faq-panel">{item.a}</div>}
                                     </div>
                                 );
                             })}
                         </div>
                     </div>
                 </section>
+
+                {/* ── 7. DERNIER BOUTON FINAL : « OUI, JE VEUX LE LIVRE » ── */}
+                <section className="lf-final-cta-section">
+                    <div className="lf-container">
+                        <div className="lf-final-cta-inner">
+                            <h2>
+                                Prêt à bâtir ton{' '}
+                                <SketchMark variant="underline">capital de départ</SketchMark>
+                                <span className="lf-dot"> ?</span>
+                            </h2>
+                            <p>
+                                Obtiens <strong>En route vers la liberté financière</strong> dès maintenant à{' '}
+                                <strong>655 FCFA</strong>.
+                            </p>
+                            <a
+                                href={SHOP_BOOK_URL}
+                                onClick={() => trackChoice('accepted_bottom')}
+                                className="lf-primary-cta"
+                            >
+                                <span>Oui, je veux le livre</span>
+                                <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </div>
+                </section>
             </main>
 
-            {/* ── FOOTER SOMBRE MINIMALISTE (#171717 comme 48-heures.com) ── */}
+            {/* ── 8. FOOTER (SEUL BLOC SÉPARÉ) ── */}
             <footer className="lf-footer">
                 <div className="lf-footer-inner">
                     <div className="lf-footer-wordmark">
@@ -555,8 +584,8 @@ export default function LiberteFinanciereOffer() {
                     </div>
 
                     <p className="lf-footer-note">
-                        BoomBooks — L’antidote de l’ignorance. Aucune promesse de gain rapide : la maîtrise
-                        financière et l’entrepreneuriat demandent méthode, patience et discipline.
+                        BoomBooks : l’antidote de l’ignorance. Aucune promesse de gain rapide : la réussite financière
+                        et entrepreneuriale repose sur la discipline, l’apprentissage et le passage à l’action.
                     </p>
                 </div>
             </footer>
