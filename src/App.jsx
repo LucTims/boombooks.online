@@ -107,7 +107,7 @@ function PageSEO() {
     const { pathname } = useLocation();
     useEffect(() => {
         const meta = PAGE_META[pathname] || PAGE_META['/'];
-        const fullUrl = `https://boombooks.online${pathname === '/' ? '' : pathname}`;
+        const fullUrl = `https://www.boombooks.online${pathname === '/' ? '' : pathname}`;
         document.title = meta.title;
 
         let el = document.querySelector('meta[name="description"]');

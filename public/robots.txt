@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /read/
 
-Sitemap: https://boombooks.online/sitemap.xml
+Sitemap: https://www.boombooks.online/sitemap.xml
