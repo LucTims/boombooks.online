@@ -48,10 +48,10 @@
 
 .header-logo-name {
     font-family: var(--font-logo);
-    font-size: 20px;
+    font-size: 24px;
     font-weight: 700;
     color: var(--color-primary);
-    letter-spacing: -0.2px;
+    letter-spacing: -0.02em;
 }
 
 .header-logo-tagline {
@@ -511,7 +511,7 @@
         height: 42px;
     }
     .header-logo-name {
-        font-size: 22px;
+        font-size: 26px;
     }
     .header-logo-tagline {
         font-size: 11px;

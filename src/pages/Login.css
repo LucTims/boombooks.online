@@ -105,11 +105,11 @@
 }
 
 .login-logo-name {
-    font-family: var(--font-logo), sans-serif;
-    font-size: 28px;
-    font-weight: 800;
+    font-family: var(--font-logo);
+    font-size: 32px;
+    font-weight: 700;
     color: var(--color-primary);
-    letter-spacing: -0.2px;
+    letter-spacing: -0.02em;
 }
 
 .login-logo-tagline {

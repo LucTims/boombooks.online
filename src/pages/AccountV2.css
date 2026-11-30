@@ -77,9 +77,10 @@
 }
 .acc2-burger:hover { background: var(--acc-bg); color: var(--acc-blue); }
 .acc2-logo-name {
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -0.025em;
+    font-family: var(--font-logo);
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--acc-blue);
 }
 

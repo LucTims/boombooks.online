@@ -716,9 +716,10 @@
 }
 
 .lf-footer-wordmark {
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.04em;
+    font-family: var(--font-logo);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: #ffffff;
 }
 

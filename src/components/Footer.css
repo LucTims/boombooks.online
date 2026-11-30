@@ -45,10 +45,10 @@
 
 .footer-logo-name {
     font-family: var(--font-logo);
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 700;
     color: #fff;
-    letter-spacing: -0.2px;
+    letter-spacing: -0.02em;
 }
 
 .footer-logo-tagline {

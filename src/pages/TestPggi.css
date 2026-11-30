@@ -31,7 +31,7 @@
 /* En-tête */
 .tp-top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0 16px; }
 .tp-logo { display: flex; flex-direction: column; text-decoration: none; line-height: 1; }
-.tp-logo-name { font-size: 20px; font-weight: 800; color: var(--tp-blue); letter-spacing: -0.02em; }
+.tp-logo-name { font-family: var(--font-logo); font-size: 25px; font-weight: 700; color: var(--tp-blue); letter-spacing: -0.02em; }
 .tp-logo-tagline { margin-top: 3px; font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 11px; color: var(--tp-red); }
 .tp-top-link { font-size: 14px; font-weight: 700; color: var(--tp-blue); text-decoration: none; }
 .tp-top-link:hover { text-decoration: underline; }
