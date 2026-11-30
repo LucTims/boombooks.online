@@ -1,8 +1,14 @@
 {
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/test-pggi", "destination": "/index.html" },
-    { "source": "/test-pggi/:stage", "destination": "/index.html" },
+    { "source": "/test-pggi", "destination": "/_pages/test-pggi.html" },
+    { "source": "/test-pggi/:stage", "destination": "/_pages/test-pggi.html" },
+    { "source": "/faq", "destination": "/_pages/faq.html" },
+    { "source": "/contact", "destination": "/_pages/contact.html" },
+    { "source": "/privacy", "destination": "/_pages/privacy.html" },
+    { "source": "/cookies", "destination": "/_pages/cookies.html" },
+    { "source": "/terms", "destination": "/_pages/terms.html" },
+    { "source": "/legal", "destination": "/_pages/legal.html" },
     { "source": "/liberte-financiere", "destination": "/index.html" },
     { "source": "/en-route-vers-la-liberte-financiere", "destination": "/index.html" },
     { "source": "/account", "destination": "/index.html" },
@@ -12,13 +18,7 @@
     { "source": "/login", "destination": "/index.html" },
     { "source": "/register", "destination": "/index.html" },
     { "source": "/forgot-password", "destination": "/index.html" },
-    { "source": "/reset-password", "destination": "/index.html" },
-    { "source": "/faq", "destination": "/index.html" },
-    { "source": "/contact", "destination": "/index.html" },
-    { "source": "/privacy", "destination": "/index.html" },
-    { "source": "/cookies", "destination": "/index.html" },
-    { "source": "/terms", "destination": "/index.html" },
-    { "source": "/legal", "destination": "/index.html" }
+    { "source": "/reset-password", "destination": "/index.html" }
   ],
   "headers": [
     {
