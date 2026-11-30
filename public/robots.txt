@@ -4,4 +4,59 @@ Disallow: /admin
 Disallow: /account
 Disallow: /read/
 
+# Autorisation explicite des moteurs de recherche et assistants IA
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /read/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /read/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /read/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /read/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /read/
+
+User-agent: Claude-Web
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /read/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /read/
+
+User-agent: Applebot
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /read/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /read/
+
 Sitemap: https://www.boombooks.online/sitemap.xml
