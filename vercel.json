@@ -1,8 +1,37 @@
 {
+  "trailingSlash": false,
   "rewrites": [
+    { "source": "/test-pggi", "destination": "/index.html" },
+    { "source": "/test-pggi/:stage", "destination": "/index.html" },
+    { "source": "/liberte-financiere", "destination": "/index.html" },
+    { "source": "/en-route-vers-la-liberte-financiere", "destination": "/index.html" },
+    { "source": "/account", "destination": "/index.html" },
+    { "source": "/read/:bookId", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/pggi", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/register", "destination": "/index.html" },
+    { "source": "/forgot-password", "destination": "/index.html" },
+    { "source": "/reset-password", "destination": "/index.html" },
+    { "source": "/faq", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" },
+    { "source": "/privacy", "destination": "/index.html" },
+    { "source": "/cookies", "destination": "/index.html" },
+    { "source": "/terms", "destination": "/index.html" },
+    { "source": "/legal", "destination": "/index.html" }
+  ],
+  "headers": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/(account|admin|admin/pggi|login|register|forgot-password|reset-password|liberte-financiere|en-route-vers-la-liberte-financiere)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/read/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
     }
   ]
 }
