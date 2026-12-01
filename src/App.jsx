@@ -1,35 +1,49 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import { CurrencyProvider } from './lib/CurrencyContext';
 import { FavoritesProvider } from './lib/FavoritesContext';
 import { consumePostAuthRedirect } from './lib/authRedirect';
-import Header from './components/Header';
-import Footer from './components/Footer';
+import MediaHeader from './components/MediaHeader';
+import MediaFooter from './components/MediaFooter';
 
-import './components/Header.css';
-import './components/Footer.css';
-import './components/BookCard.css';
+import './styles/media.css';
 
-import Landing from './pages/Landing';
-import TestPggi from './pages/TestPggi';
-import AccountV2 from './pages/AccountV2';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import Reader from './pages/Reader';
-import FAQ from './pages/FAQ';
-import Contact from './pages/Contact';
-import Privacy from './pages/Privacy';
-import Cookies from './pages/Cookies';
-import Terms from './pages/Terms';
-import Legal from './pages/Legal';
-import NotFound from './pages/NotFound';
-import AdminPggi from './pages/AdminPggi';
-import AdminGuard from './components/AdminGuard';
-import LiberteFinanciereOffer from './pages/LiberteFinanciereOffer';
+import MediaHome from './pages/MediaHome';
 import { useAnalytics } from './hooks/useAnalytics';
+
+const CategoryPage = lazy(() => import('./pages/CategoryPage'));
+const ArticlePage = lazy(() => import('./pages/ArticlePage'));
+
+const Boutique = lazy(() => import('./pages/Boutique'));
+const Plateformes = lazy(() => import('./pages/Plateformes'));
+const Landing = lazy(() => import('./pages/Landing'));
+const TestPggi = lazy(() => import('./pages/TestPggi'));
+const AccountV2 = lazy(() => import('./pages/AccountV2'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const Reader = lazy(() => import('./pages/Reader'));
+const FAQ = lazy(() => import('./pages/FAQ'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Cookies = lazy(() => import('./pages/Cookies'));
+const Terms = lazy(() => import('./pages/Terms'));
+const Legal = lazy(() => import('./pages/Legal'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const AdminPggi = lazy(() => import('./pages/AdminPggi'));
+const AdminArticles = lazy(() => import('./pages/AdminArticles'));
+const AdminGuard = lazy(() => import('./components/AdminGuard'));
+const LiberteFinanciereOffer = lazy(() => import('./pages/LiberteFinanciereOffer'));
+
+function RouteLoader() {
+    return (
+        <div style={{ minHeight: '50vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#5A5A5A', fontSize: 14 }}>
+            Chargement...
+        </div>
+    );
+}
 
 function AuthRedirectHandler() {
     const { user } = useAuth();
@@ -86,97 +100,60 @@ function ScrollToTop() {
 
 const PAGE_META = {
     '/': {
-        title: 'BoomBooks - Penser. Gagner. Gérer. Investir. | Méthode PGGI',
-        desc: 'Découvrez la Méthode PGGI avec le test gratuit et retrouvez votre résultat et vos livres dans votre compte BoomBooks.',
-        indexable: true,
+        title: 'BoomBooks | Média Business, Bâtisseurs, Histoire & Méthode PGGI',
+        desc: 'Le média économique et financier de référence pour l’Afrique francophone : Bâtisseurs, Histoire, investissement BRVM, Test PGGI gratuit et Boutique.',
+    },
+    '/batisseurs': {
+        title: 'Bâtisseurs · BoomBooks',
+        desc: 'Entrepreneurs, investisseurs, stratégies de création de richesse, BRVM et secteurs d’avenir selon BoomBooks.',
+    },
+    '/histoire': {
+        title: 'Histoire · BoomBooks',
+        desc: 'Empires économiques, institutions financières africaines et grandes leçons de richesse à travers l’histoire.',
+    },
+    '/boutique': {
+        title: 'Boutique & Services · BoomBooks',
+        desc: 'Découvrez nos livres phares, le Guide complet BRVM, la formation vidéo et Le Cabinet BoomBooks, avec accès direct vers boombooks.shop.',
+    },
+    '/plateformes': {
+        title: 'Plateformes & Contact · BoomBooks',
+        desc: 'Retrouvez BoomBooks sur boombooks.shop, WhatsApp, TikTok, Facebook ou contactez directement notre rédaction.',
+    },
+    '/methode-pggi': {
+        title: 'La Méthode PGGI & Test gratuit · BoomBooks',
+        desc: 'Découvrez la Méthode PGGI (Penser, Gagner, Gérer, Investir) et faites votre test gratuit en 7 questions.',
     },
     '/test-pggi': {
         title: 'Test PGGI gratuit · BoomBooks',
         desc: 'Répondez à 7 questions pour découvrir votre étape actuelle dans la Méthode PGGI (Penser, Gagner, Gérer, Investir).',
-        indexable: true,
-    },
-    '/faq': {
-        title: 'FAQ - Questions fréquentes · BoomBooks',
-        desc: 'Toutes les réponses aux questions fréquentes sur BoomBooks et la Méthode PGGI.',
-        indexable: true,
-    },
-    '/contact': {
-        title: 'Nous contacter · BoomBooks',
-        desc: 'Contactez l’équipe BoomBooks pour toute question sur la Méthode PGGI ou nos livres.',
-        indexable: true,
-    },
-    '/privacy': {
-        title: 'Politique de confidentialité · BoomBooks',
-        desc: 'Politique de confidentialité et protection des données personnelles de BoomBooks.',
-        indexable: true,
-    },
-    '/cookies': {
-        title: 'Politique des cookies · BoomBooks',
-        desc: 'Informations sur l’utilisation des cookies sur BoomBooks.',
-        indexable: true,
-    },
-    '/terms': {
-        title: 'Conditions générales · BoomBooks',
-        desc: 'Conditions générales d’utilisation et de vente de BoomBooks.',
-        indexable: true,
-    },
-    '/legal': {
-        title: 'Mentions légales · BoomBooks',
-        desc: 'Mentions légales du site BoomBooks.',
-        indexable: true,
-    },
-    '/liberte-financiere': {
-        title: 'En route vers la liberté financière · BoomBooks',
-        desc: 'Accédez au livre En route vers la liberté financière par BoomBooks.',
-        indexable: false,
-    },
-    '/en-route-vers-la-liberte-financiere': {
-        title: 'En route vers la liberté financière · BoomBooks',
-        desc: 'Accédez au livre En route vers la liberté financière par BoomBooks.',
-        indexable: false,
     },
     '/account': {
         title: 'Mon compte · BoomBooks',
         desc: 'Consultez votre résultat PGGI, reprenez votre lecture en cours et accédez à votre bibliothèque BoomBooks.',
-        indexable: false,
     },
-    '/admin': {
-        title: 'Administration PGGI · BoomBooks',
-        desc: 'Espace d’administration BoomBooks.',
-        indexable: false,
-    },
-    '/admin/pggi': {
-        title: 'Administration PGGI · BoomBooks',
-        desc: 'Espace d’administration BoomBooks.',
-        indexable: false,
-    },
-    '/login': { title: 'Se connecter · BoomBooks', desc: 'Connectez-vous à votre compte BoomBooks.', indexable: false },
-    '/register': { title: 'Créer un compte · BoomBooks', desc: 'Créez votre compte BoomBooks gratuitement.', indexable: false },
-    '/forgot-password': { title: 'Mot de passe oublié · BoomBooks', desc: 'Réinitialisez votre mot de passe BoomBooks.', indexable: false },
-    '/reset-password': { title: 'Nouveau mot de passe · BoomBooks', desc: 'Définissez un nouveau mot de passe BoomBooks.', indexable: false },
+    '/login': { title: 'Se connecter · BoomBooks', desc: 'Connectez-vous à votre compte BoomBooks.' },
+    '/register': { title: 'Créer un compte · BoomBooks', desc: 'Créez votre compte BoomBooks gratuitement.' },
+    '/faq': { title: 'FAQ - Questions fréquentes · BoomBooks', desc: 'Questions fréquentes BoomBooks.' },
+    '/contact': { title: 'Nous contacter · BoomBooks', desc: 'Contactez l’équipe BoomBooks.' },
 };
 
 function PageSEO() {
     const { pathname } = useLocation();
     useEffect(() => {
-        const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-        const isPggiStage = cleanPath.startsWith('/test-pggi/');
-        const isReader = cleanPath.startsWith('/read/');
+        const fullUrl = `https://www.boombooks.online${pathname === '/' ? '' : pathname}`;
 
-        let meta = PAGE_META[cleanPath];
-        let canonicalPath = cleanPath;
-
-        if (!meta && isPggiStage) {
-            meta = PAGE_META['/test-pggi'];
-            canonicalPath = '/test-pggi';
-        } else if (!meta && isReader) {
-            meta = { title: 'Lecture · BoomBooks', desc: 'Lecteur BoomBooks.', indexable: false };
-            canonicalPath = null;
-        } else if (!meta) {
-            meta = { title: 'Page introuvable · BoomBooks', desc: 'Cette page n’existe plus sur BoomBooks.', indexable: false };
-            canonicalPath = null;
+        let canonical = document.querySelector('link[rel="canonical"]');
+        if (!canonical) {
+            canonical = document.createElement('link');
+            canonical.rel = 'canonical';
+            document.head.appendChild(canonical);
         }
+        canonical.href = fullUrl;
 
+        // ArticlePage gère son propre title et sa propre description dynamiquement
+        if (pathname.startsWith('/article/')) return;
+
+        const meta = PAGE_META[pathname] || PAGE_META['/'];
         document.title = meta.title;
 
         let el = document.querySelector('meta[name="description"]');
@@ -186,38 +163,19 @@ function PageSEO() {
             document.head.appendChild(el);
         }
         el.content = meta.desc;
-
-        let robots = document.querySelector('meta[name="robots"]');
-        if (!robots) {
-            robots = document.createElement('meta');
-            robots.name = 'robots';
-            document.head.appendChild(robots);
-        }
-        robots.content = meta.indexable ? 'index, follow' : 'noindex, nofollow';
-
-        let canonical = document.querySelector('link[rel="canonical"]');
-        if (meta.indexable && canonicalPath) {
-            const fullUrl = `https://www.boombooks.online${canonicalPath === '/' ? '/' : canonicalPath}`;
-            if (!canonical) {
-                canonical = document.createElement('link');
-                canonical.rel = 'canonical';
-                document.head.appendChild(canonical);
-            }
-            canonical.href = fullUrl;
-        } else if (canonical) {
-            canonical.remove();
-        }
     }, [pathname]);
     return null;
 }
 
-function SimpleLayout() {
+function MediaLayout() {
     return (
-        <>
-            <Header />
-            <Outlet />
-            <Footer />
-        </>
+        <div className="bbm-shell">
+            <MediaHeader />
+            <main className="bbm-main">
+                <Outlet />
+            </main>
+            <MediaFooter />
+        </div>
     );
 }
 
@@ -232,24 +190,17 @@ export default function App() {
                         <AnalyticsTracker />
                         <ScrollToTop />
                         <PageSEO />
+                        <Suspense fallback={<RouteLoader />}>
                         <Routes>
-                            <Route path="/" element={<Landing />} />
-                            <Route path="/test-pggi" element={<TestPggi />} />
-                            <Route path="/test-pggi/:stage" element={<TestPggi />} />
-                            <Route path="/liberte-financiere" element={<LiberteFinanciereOffer />} />
-                            <Route path="/en-route-vers-la-liberte-financiere" element={<LiberteFinanciereOffer />} />
-                            <Route path="/account" element={<AccountV2 />} />
-                            <Route path="/read/:bookId" element={<Reader />} />
+                            {/* ── Pages Média BoomBooks (Style Forbes : Noir / Rouge / Blanc) ── */}
+                            <Route element={<MediaLayout />}>
+                                <Route path="/" element={<MediaHome />} />
+                                <Route path="/batisseurs" element={<CategoryPage category="batisseurs" />} />
+                                <Route path="/histoire" element={<CategoryPage category="histoire" />} />
+                                <Route path="/article/:slug" element={<ArticlePage />} />
+                                <Route path="/boutique" element={<Boutique />} />
+                                <Route path="/plateformes" element={<Plateformes />} />
 
-                            <Route path="/admin" element={<AdminGuard><AdminPggi /></AdminGuard>} />
-                            <Route path="/admin/pggi" element={<AdminGuard><AdminPggi /></AdminGuard>} />
-
-                            <Route path="/login" element={<Login />} />
-                            <Route path="/register" element={<Register />} />
-                            <Route path="/forgot-password" element={<ForgotPassword />} />
-                            <Route path="/reset-password" element={<ResetPassword />} />
-
-                            <Route element={<SimpleLayout />}>
                                 <Route path="/faq" element={<FAQ />} />
                                 <Route path="/contact" element={<Contact />} />
                                 <Route path="/privacy" element={<Privacy />} />
@@ -258,7 +209,29 @@ export default function App() {
                                 <Route path="/legal" element={<Legal />} />
                                 <Route path="*" element={<NotFound />} />
                             </Route>
+
+                            {/* ── Page Test PGGI conservée telle quelle ── */}
+                            <Route path="/test-pggi" element={<TestPggi />} />
+                            <Route path="/test-pggi/:stage" element={<TestPggi />} />
+
+                            {/* ── Page de présentation de la Méthode & du Test PGGI ── */}
+                            <Route path="/methode-pggi" element={<Landing />} />
+                            <Route path="/ancien-accueil" element={<Landing />} />
+                            <Route path="/liberte-financiere" element={<LiberteFinanciereOffer />} />
+                            <Route path="/en-route-vers-la-liberte-financiere" element={<LiberteFinanciereOffer />} />
+                            <Route path="/account" element={<AccountV2 />} />
+                            <Route path="/read/:bookId" element={<Reader />} />
+
+                            <Route path="/admin" element={<AdminGuard><AdminPggi /></AdminGuard>} />
+                            <Route path="/admin/pggi" element={<AdminGuard><AdminPggi /></AdminGuard>} />
+                            <Route path="/admin/articles" element={<AdminGuard><AdminArticles /></AdminGuard>} />
+
+                            <Route path="/login" element={<Login />} />
+                            <Route path="/register" element={<Register />} />
+                            <Route path="/forgot-password" element={<ForgotPassword />} />
+                            <Route path="/reset-password" element={<ResetPassword />} />
                         </Routes>
+                        </Suspense>
                     </BrowserRouter>
                 </FavoritesProvider>
             </AuthProvider>

@@ -59,9 +59,11 @@ const CURRENCY_MAP = {
 
 const DEFAULT_CURRENCY = { code: 'XOF', symbol: 'FCFA', locale: 'fr-FR', position: 'after' };
 
-// Cache du taux de change pour ne pas refaire l'appel à chaque page
+// Cache du taux de change et du pays détecté pour ne pas refaire l'appel à chaque page
 const RATE_CACHE_KEY = 'bb_exchange_rates';
 const RATE_CACHE_TTL = 6 * 60 * 60 * 1000; // 6 heures
+const COUNTRY_CACHE_KEY = 'bb_country_cache_v1';
+const COUNTRY_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 heures
 
 const CurrencyContext = createContext(null);
 
@@ -86,8 +88,26 @@ export function CurrencyProvider({ children }) {
             } catch (_) {}
         }
 
-        // Détection automatique via IP
-        detectCountry();
+        // Vérifier le cache du pays détecté par IP (évite un appel externe à chaque visite)
+        try {
+            const cachedCountry = JSON.parse(localStorage.getItem(COUNTRY_CACHE_KEY) || 'null');
+            if (cachedCountry?.code && Date.now() - cachedCountry.ts < COUNTRY_CACHE_TTL) {
+                const cur = CURRENCY_MAP[cachedCountry.code] || DEFAULT_CURRENCY;
+                setCountryCode(cachedCountry.code);
+                setCurrency(cur);
+                if (cur.code === 'XOF' || cur.code === 'XAF') {
+                    setRate(1);
+                    setReady(true);
+                } else {
+                    fetchRate(cur.code);
+                }
+                return;
+            }
+        } catch (_) {}
+
+        // Différer la détection IP pour ne pas ralentir l'affichage initial de la page
+        const timer = setTimeout(() => { detectCountry(); }, 1500);
+        return () => clearTimeout(timer);
     }, []);
 
     async function detectCountry() {
@@ -99,6 +119,9 @@ export function CurrencyProvider({ children }) {
             const code = data.country_code || data.country;
 
             if (code) {
+                try {
+                    localStorage.setItem(COUNTRY_CACHE_KEY, JSON.stringify({ code, ts: Date.now() }));
+                } catch (_) {}
                 setCountryCode(code);
                 const cur = CURRENCY_MAP[code] || DEFAULT_CURRENCY;
                 setCurrency(cur);

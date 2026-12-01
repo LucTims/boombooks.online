@@ -285,12 +285,16 @@ export default function AdminPggi() {
                             <span className="material-symbols-outlined">admin_panel_settings</span>
                         </div>
                         <div className="admin-title-wrap">
-                            <h1>BoomBooks.online — Administration PGGI</h1>
+                            <h1>BoomBooks.online : Administration PGGI</h1>
                             <p className="admin-sub">Suivi des diagnostics, inscriptions et prospects</p>
                         </div>
                     </div>
 
                     <div className="admin-topbar-actions">
+                        <Link to="/admin/articles" className="admin-btn admin-btn-primary" style={{ background: '#1877F2', color: '#fff' }}>
+                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>edit_note</span>
+                            Publier un article
+                        </Link>
                         <span className="admin-badge-user">
                             <span className="material-symbols-outlined" style={{ fontSize: 16, color: '#0284c7' }}>verified_user</span>
                             {user?.email || 'Admin'}

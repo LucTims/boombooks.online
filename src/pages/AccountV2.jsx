@@ -524,9 +524,7 @@ export default function AccountV2({ previewMode = false }) {
     const tab = normalizeAccountTab(urlTab); // 'home' | 'library' | 'settings'
 
     const [demoPreset, setDemoPreset] = useState(() => searchParams.get('demo') || 'batisseur'); // 'no_test' | 'batisseur' | 'discipline'
-    const [menuOpen, setMenuOpen] = useState(false);
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const menuRef = useRef(null);
     const refreshProfileRef = useRef(refreshProfile);
     useEffect(() => { refreshProfileRef.current = refreshProfile; }, [refreshProfile]);
 
@@ -574,12 +572,6 @@ export default function AccountV2({ previewMode = false }) {
             navigate('/login', { state: { from: `${location.pathname}${location.search}` }, replace: true });
         }
     }, [canPreview, authLoading, user, navigate, location.pathname, location.search]);
-
-    useEffect(() => {
-        const fn = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false); };
-        document.addEventListener('mousedown', fn);
-        return () => document.removeEventListener('mousedown', fn);
-    }, []);
 
     useEffect(() => {
         document.body.style.overflow = drawerOpen ? 'hidden' : '';
@@ -809,13 +801,11 @@ export default function AccountV2({ previewMode = false }) {
         if (clean !== 'home') nextParams.tab = clean;
         if (isDevPreview) nextParams.preview = '1';
         setSearchParams(nextParams, { replace: true });
-        setMenuOpen(false);
         setDrawerOpen(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const handleSignOut = async () => {
-        setMenuOpen(false);
         if (isDemo) {
             navigate('/login', { state: { from: '/account' } });
             return;
@@ -925,21 +915,23 @@ export default function AccountV2({ previewMode = false }) {
                 </div>
             )}
 
-            {/* ── Barre supérieure épurée (menu hamburger à gauche, recherche à droite) ── */}
+            {/* ── Barre supérieure simple & harmonisée avec le site BoomBooks ── */}
             <header className="acc2-header">
                 <div className="acc2-header-inner">
                     <div className="acc2-header-left">
-                        <button type="button" className="acc2-burger" onClick={() => setDrawerOpen(true)} aria-label="Menu">
-                            <AccIcon name="menu" size={23} />
-                        </button>
-                        {tab !== 'home' && (
-                            <button type="button" className="acc2-quiet-link" onClick={() => goTab('home')}>
-                                ← Accueil
-                            </button>
-                        )}
+                        <Link to="/" className="acc2-logo-name" style={{ textDecoration: 'none' }}>
+                            BoomBooks
+                        </Link>
                     </div>
 
-                    <div className="acc2-header-right" />
+                    <div className="acc2-header-right">
+                        <Link to="/" className="acc2-back-media">
+                            ← Média
+                        </Link>
+                        <button type="button" className="acc2-burger" onClick={() => setDrawerOpen(true)} aria-label="Menu">
+                            <AccIcon name="menu" size={20} />
+                        </button>
+                    </div>
                 </div>
             </header>
 
@@ -1002,10 +994,16 @@ export default function AccountV2({ previewMode = false }) {
                         Test PGGI
                     </Link>
                     {isAdmin && (
-                        <Link to="/admin" className="acc2-drawer-btn" style={{ color: '#0284c7', fontWeight: 700 }} onClick={() => setDrawerOpen(false)}>
-                            <AccIcon name="admin_panel_settings" size={19} />
-                            Administration PGGI
-                        </Link>
+                        <>
+                            <Link to="/admin/articles" className="acc2-drawer-btn" style={{ color: '#1877F2', fontWeight: 700 }} onClick={() => setDrawerOpen(false)}>
+                                <AccIcon name="menu_book" size={19} />
+                                Publier un article
+                            </Link>
+                            <Link to="/admin" className="acc2-drawer-btn" style={{ color: '#0284c7', fontWeight: 700 }} onClick={() => setDrawerOpen(false)}>
+                                <AccIcon name="admin_panel_settings" size={19} />
+                                Administration PGGI
+                            </Link>
+                        </>
                     )}
                     <button
                         type="button"
@@ -1099,82 +1097,6 @@ export default function AccountV2({ previewMode = false }) {
                                             Admin PGGI
                                         </Link>
                                     )}
-                                    <div className="acc2-user-wrap" ref={menuRef}>
-                                        <button
-                                            type="button"
-                                            className="acc2-name-chevron"
-                                            onClick={() => setMenuOpen((o) => !o)}
-                                            aria-expanded={menuOpen}
-                                            aria-label="Menu du compte"
-                                        >
-                                            <AccIcon name="expand_more" size={19} />
-                                        </button>
-
-                                        {menuOpen && (
-                                            <div className="acc2-dropdown" role="menu">
-                                                <div className="acc2-dd-head">
-                                                    <strong>{displayFull}</strong>
-                                                    <span>{user?.email || 'Aperçu visiteur'}</span>
-                                                </div>
-
-                                                {isDemo && (
-                                                    <div className="acc2-dd-preview">
-                                                        <small>Tester un profil</small>
-                                                        <div className="acc2-dd-chips">
-                                                            {[
-                                                                { id: 'no_test', label: 'Sans test' },
-                                                                { id: 'batisseur', label: 'Bâtisseur' },
-                                                                { id: 'discipline', label: 'Discipliné' },
-                                                            ].map((p) => (
-                                                                <button
-                                                                    key={p.id}
-                                                                    type="button"
-                                                                    className={`acc2-dd-chip${demoPreset === p.id ? ' is-active' : ''}`}
-                                                                    onClick={() => setDemoPreset(p.id)}
-                                                                >
-                                                                    {p.label}
-                                                                </button>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                <button type="button" className="acc2-dd-item" onClick={() => goTab('library')}>
-                                                    <span className="acc2-dd-left">
-                                                        <AccIcon name="auto_stories" size={18} />
-                                                        Mes livres ({combinedLibrary.length})
-                                                    </span>
-                                                </button>
-                                                <Link to="/test-pggi" className="acc2-dd-item" onClick={() => setMenuOpen(false)}>
-                                                    <span className="acc2-dd-left">
-                                                        <AccIcon name="rocket_launch" size={18} />
-                                                        Test PGGI
-                                                    </span>
-                                                </Link>
-                                                <button type="button" className="acc2-dd-item" onClick={() => goTab('settings')}>
-                                                    <span className="acc2-dd-left">
-                                                        <AccIcon name="settings" size={18} />
-                                                        Paramètres
-                                                    </span>
-                                                </button>
-                                                {isAdmin && (
-                                                    <Link to="/admin" className="acc2-dd-item" onClick={() => setMenuOpen(false)} style={{ color: '#0284c7', fontWeight: 700 }}>
-                                                        <span className="acc2-dd-left">
-                                                            <AccIcon name="admin_panel_settings" size={18} />
-                                                            Administration PGGI
-                                                        </span>
-                                                    </Link>
-                                                )}
-                                                <div className="acc2-dd-sep" />
-                                                <button type="button" className="acc2-dd-item acc2-dd-item--danger" onClick={handleSignOut}>
-                                                    <span className="acc2-dd-left">
-                                                        <AccIcon name={isDemo ? 'login' : 'logout'} size={18} />
-                                                        {isDemo ? 'Me connecter' : 'Se déconnecter'}
-                                                    </span>
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
                                 </div>
                                 <p className="acc2-fb-meta">
                                     <strong>{user?.email || 'visiteur@boombooks.shop'}</strong>
@@ -1646,23 +1568,19 @@ export default function AccountV2({ previewMode = false }) {
                 </div>
             </main>
 
-            {/* ── Footer clair et sobre (sans numéro WhatsApp) ── */}
+            {/* ── Footer clair et sobre aligné avec BoomBooks ── */}
             <footer className="acc2-footer">
                 <div className="acc2-wrap acc2-footer-inner">
-                    <div>
-                        <Link to={user ? '/account' : '/'} style={{ textDecoration: 'none' }}>
-                            <strong style={{ color: '#1877F2' }}>BoomBooks</strong>
-                        </Link>
-                        <span style={{ marginLeft: 8, fontFamily: 'Playfair Display, Georgia, serif', fontStyle: 'italic', color: '#E41E3F', fontSize: 12 }}>
-                            l&apos;antidote de l&apos;ignorance
-                        </span>
-                    </div>
+                    <Link to="/" className="acc2-footer-brand" style={{ textDecoration: 'none' }}>
+                        BoomBooks
+                    </Link>
                     <div className="acc2-footer-links">
-                        <Link to={user ? '/account' : '/'} onClick={user ? () => goTab('home') : undefined}>Accueil</Link>
+                        <Link to="/">Accueil</Link>
+                        <Link to="/batisseurs">Bâtisseurs</Link>
+                        <Link to="/histoire">Histoire</Link>
                         <Link to="/test-pggi">Test PGGI</Link>
-                        <a href={SHOP_ORIGIN} target="_blank" rel="noopener noreferrer">Boutique</a>
-                        <Link to="/faq">FAQ</Link>
-                        <Link to="/contact">Contact</Link>
+                        <Link to="/boutique">Boutique</Link>
+                        <Link to="/plateformes">Plateformes</Link>
                     </div>
                 </div>
             </footer>

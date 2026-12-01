@@ -5,8 +5,8 @@ const FAQS = [
     {
         section: "À propos de BoomBooks",
         items: [
-            { q: "Qu'est-ce que BoomBooks ?", a: "BoomBooks est la librairie numérique premium dédiée aux lecteurs d'Afrique francophone. Nous proposons des milliers de livres numériques (PDF, EPUB) soigneusement sélectionnés — finance, leadership, développement personnel et fiction." },
-            { q: "BoomBooks est-il disponible dans mon pays ?", a: "Oui ! BoomBooks accepte les paiements depuis 25 pays africains via Mobile Money (MTN, Orange, Moov, Wave...) — Cameroun, Côte d'Ivoire, Sénégal, Bénin, Togo, Mali, Ghana, Nigeria, et bien d'autres." },
+            { q: "Qu'est-ce que BoomBooks ?", a: "BoomBooks est la librairie numérique premium dédiée aux lecteurs d'Afrique francophone. Nous proposons des milliers de livres numériques (PDF, EPUB) soigneusement sélectionnés en finance, leadership, développement personnel et fiction." },
+            { q: "BoomBooks est-il disponible dans mon pays ?", a: "Oui ! BoomBooks accepte les paiements depuis 25 pays africains via Mobile Money (MTN, Orange, Moov, Wave...) : Cameroun, Côte d'Ivoire, Sénégal, Bénin, Togo, Mali, Ghana, Nigeria, et bien d'autres." },
             { q: "Quels formats de livres proposez-vous ?", a: "Nos livres sont disponibles en PDF (le plus courant) et EPUB. Vous pouvez les lire sur smartphone, tablette ou PC." },
         ]
     },
@@ -23,21 +23,21 @@ const FAQS = [
         section: "Mes livres & Téléchargement",
         items: [
             { q: "Comment accéder à mes livres après l'achat ?", a: "Allez dans « Ma Bibliothèque » dans le menu. Tous vos livres y apparaissent. Cliquez sur « Télécharger PDF » pour obtenir votre fichier. L'accès est immédiat dès la confirmation." },
-            { q: "Mon livre n'apparaît pas — que faire ?", a: "Si le paiement est confirmé mais le livre n'apparaît pas, attendez 1-2 minutes. Si après 5 minutes rien ne s'affiche, contactez-nous avec votre référence de commande." },
-            { q: "Puis-je lire mes livres sur plusieurs appareils ?", a: "Oui. Une fois téléchargé, le fichier vous appartient pour toujours — smartphone, tablette, PC, liseuse." },
+            { q: "Mon livre n'apparaît pas, que faire ?", a: "Si le paiement est confirmé mais le livre n'apparaît pas, attendez 1 à 2 minutes. Si après 5 minutes rien ne s'affiche, contactez-nous avec votre référence de commande." },
+            { q: "Puis-je lire mes livres sur plusieurs appareils ?", a: "Oui. Une fois téléchargé, le fichier vous appartient pour toujours sur smartphone, tablette, PC ou liseuse." },
         ]
     },
     {
         section: "Compte & Inscription",
         items: [
-            { q: "Dois-je créer un compte pour acheter ?", a: "Oui, un compte est nécessaire pour accéder à votre bibliothèque. La création est gratuite et rapide — juste un email et un mot de passe." },
-            { q: "J'ai oublié mon mot de passe — que faire ?", a: "Sur la page de connexion, cliquez sur « Mot de passe oublié ? » et entrez votre email. Vérifiez aussi vos spams." },
+            { q: "Dois-je créer un compte pour acheter ?", a: "Oui, un compte est nécessaire pour accéder à votre bibliothèque. La création est gratuite et rapide, avec simplement un email et un mot de passe." },
+            { q: "J'ai oublié mon mot de passe, que faire ?", a: "Sur la page de connexion, cliquez sur « Mot de passe oublié ? » et entrez votre email. Vérifiez aussi vos spams." },
         ]
     },
     {
         section: "Support",
         items: [
-            { q: "Comment contacter le support ?", a: "Email : www.boombooks1@gmail.com — WhatsApp : +237 6 74 24 63 55. Notre équipe répond sous 24h (jours ouvrés)." },
+            { q: "Comment contacter le support ?", a: "Email : www.boombooks1@gmail.com | WhatsApp : +237 6 74 24 63 55. Notre équipe répond sous 24h (jours ouvrés)." },
             { q: "Proposez-vous des packs de livres ?", a: "Oui ! Les packs BoomBooks regroupent plusieurs livres thématiques à prix réduit (jusqu'à -42%). Retrouvez-les sur la page d'accueil." },
         ]
     }

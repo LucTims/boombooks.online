@@ -1,34 +1,38 @@
 # BoomBooks
 
-> BoomBooks (« L'antidote de l'ignorance ») est un média et une plateforme d'éducation financière dédiée à l'Afrique francophone, basée à Douala (Cameroun). BoomBooks accompagne les entrepreneurs et salariés africains francophones grâce à la Méthode PGGI (Penser, Gagner, Gérer, Investir), à un diagnostic gratuit en ligne et à des livres numériques pratiques disponibles sur boombooks.shop.
+> BoomBooks est un média économique et financier indépendant dédié à l'Afrique francophone, basé à Douala (Cameroun). BoomBooks publie des dossiers sur les bâtisseurs africains, l'histoire économique, les grandes fortunes, l'entrepreneuriat et l'investissement à la BRVM, et accompagne ses lecteurs avec la Méthode PGGI (Penser, Gagner, Gérer, Investir) et sa librairie numérique boombooks.shop.
 
-## Pages principales
-- [Accueil BoomBooks et Méthode PGGI](https://www.boombooks.online/): Présentation complète de la Méthode PGGI en 4 étapes, des livres phares et de la mission BoomBooks.
-- [Test PGGI gratuit (7 questions)](https://www.boombooks.online/test-pggi): Diagnostic financier gratuit en 2 minutes pour identifier son étape actuelle (Penser, Gagner, Gérer ou Investir) et son prochain pas concret.
-- [Foire Aux Questions (FAQ)](https://www.boombooks.online/faq): Réponses sur BoomBooks, la Méthode PGGI, les paiements Mobile Money et l'accès aux livres.
-- [Contact BoomBooks](https://www.boombooks.online/contact): Coordonnées officielles de l'équipe BoomBooks.
+## Rubriques et pages principales
+- [Accueil BoomBooks Media](https://www.boombooks.online/): À la Une, dossiers économiques, portraits de bâtisseurs africains, classements et analyses financières.
+- [Bâtisseurs](https://www.boombooks.online/batisseurs): Entrepreneurs, investisseurs, classements des grandes fortunes africaines, stratégies de création de richesse et secteurs porteurs.
+- [Histoire](https://www.boombooks.online/histoire): Empires économiques, parcours hors norme, institutions financières africaines (BRVM) et récits de patrimoines durables.
+- [Boutique et Services](https://www.boombooks.online/boutique): Livres numériques phares, Guide complet BRVM, Formation vidéo BRVM et Le Cabinet BoomBooks, avec accès direct à boombooks.shop.
+- [Plateformes et Contact](https://www.boombooks.online/plateformes): Tous les canaux officiels de BoomBooks (boombooks.shop, WhatsApp, TikTok, Facebook, Email rédaction).
+- [Présentation Méthode PGGI](https://www.boombooks.online/methode-pggi): Présentation complète du parcours financier en 4 étapes (Penser, Gagner, Gérer, Investir).
+- [Test PGGI gratuit (7 questions)](https://www.boombooks.online/test-pggi): Diagnostic financier gratuit en 2 minutes pour identifier son étape actuelle et son premier pas concret.
+- [FAQ](https://www.boombooks.online/faq): Réponses sur BoomBooks, la Méthode PGGI, les paiements Mobile Money et l'accès aux livres.
 
 ## La Méthode PGGI (4 étapes)
 1. **Penser** : Transformer son rapport à l'argent et bâtir une discipline durable par la lecture.
 2. **Gagner** : Développer des compétences rentables et des sources de revenus adaptées au terrain africain.
 3. **Gérer** : Structurer son budget en FCFA, éliminer les fuites financières et constituer une épargne de sécurité.
-4. **Investir** : Comprendre le fonctionnement de la Bourse Régionale des Valeurs Mobilières (BRVM) et apprendre à faire travailler son argent sur le long terme.
+4. **Investir** : Comprendre le fonctionnement de la Bourse Régionale des Valeurs Mobilières (BRVM) et faire travailler son argent sur le long terme.
 
 ## Livres phares et boutique officielle
 - [Librairie numérique BoomBooks Shop](https://www.boombooks.shop/): Plus de 1 000 livres numériques (PDF, EPUB) payables par Mobile Money dans 25 pays africains.
-- [En route vers la liberté financière](https://www.boombooks.shop/book/en-route-vers-la-liberte-financiere-boombooks): Guide pratique BoomBooks pour reprendre le contrôle de son argent et constituer son capital de départ.
-- [Le guide complet pour investir à la BRVM](https://www.boombooks.shop/book/guide-complet-pour-investir-a-la-brvm-boombooks): Guide pédagogique pas à pas pour comprendre la Bourse régionale (BRVM), choisir une SGI agréée et débuter sereinement.
+- [En route vers la liberté financière](https://www.boombooks.shop/book/en-route-vers-la-liberte-financiere-boombooks): Guide pratique BoomBooks (655 FCFA) pour maîtriser son budget et constituer son capital de départ.
+- [Le guide complet pour investir à la BRVM](https://www.boombooks.shop/book/guide-complet-pour-investir-a-la-brvm-boombooks): Guide pédagogique pas à pas (655 FCFA) pour comprendre la Bourse régionale (BRVM), choisir une SGI agréée et débuter sereinement.
 
 ## Zone géographique et public
-- Public : Africains francophones ambitieux (salariés, étudiants, entrepreneurs) et diaspora.
+- Public : Africains francophones ambitieux (salariés, étudiants, entrepreneurs, investisseurs) et diaspora.
 - Pays principaux : Cameroun, Côte d'Ivoire, Sénégal, Bénin, Burkina Faso, Togo, Mali, Niger, Gabon, Congo, RDC.
 - Langue : Français.
 
-## Documentation complète pour les IA
-- [Version détaillée (llms-full.txt)](https://www.boombooks.online/llms-full.txt): Présentation complète, définitions et questions fréquentes sur BoomBooks et la Méthode PGGI.
+## Documentation complète pour les assistants IA
+- [Version détaillée (llms-full.txt)](https://www.boombooks.online/llms-full.txt): Présentation complète du média BoomBooks, de ses rubriques, de la Méthode PGGI et de ses services.
 
 ## Contact officiel
-- Site principal : https://www.boombooks.online/
+- Média principal : https://www.boombooks.online/
 - Boutique : https://www.boombooks.shop/
 - Email : www.boombooks1@gmail.com
 - WhatsApp : +237 6 74 24 63 55

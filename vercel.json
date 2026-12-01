@@ -1,6 +1,13 @@
 {
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/article/:slug", "destination": "/api/article?slug=:slug" },
+    { "source": "/batisseurs", "destination": "/_pages/batisseurs.html" },
+    { "source": "/histoire", "destination": "/_pages/histoire.html" },
+    { "source": "/boutique", "destination": "/_pages/boutique.html" },
+    { "source": "/plateformes", "destination": "/_pages/plateformes.html" },
+    { "source": "/methode-pggi", "destination": "/_pages/methode-pggi.html" },
     { "source": "/test-pggi", "destination": "/_pages/test-pggi.html" },
     { "source": "/test-pggi/:stage", "destination": "/_pages/test-pggi.html" },
     { "source": "/faq", "destination": "/_pages/faq.html" },
@@ -15,6 +22,7 @@
     { "source": "/read/:bookId", "destination": "/index.html" },
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/admin/pggi", "destination": "/index.html" },
+    { "source": "/admin/articles", "destination": "/index.html" },
     { "source": "/login", "destination": "/index.html" },
     { "source": "/register", "destination": "/index.html" },
     { "source": "/forgot-password", "destination": "/index.html" },
@@ -22,7 +30,25 @@
   ],
   "headers": [
     {
-      "source": "/(account|admin|admin/pggi|login|register|forgot-password|reset-password|liberte-financiere|en-route-vers-la-liberte-financiere)",
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/logo/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/(account|admin|admin/pggi|admin/articles|login|register|forgot-password|reset-password|liberte-financiere|en-route-vers-la-liberte-financiere)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]

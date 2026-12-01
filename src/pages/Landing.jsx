@@ -184,11 +184,10 @@ export default function Landing() {
             {/* ═══ ENTÊTE CORPORATE BARRE UNIQUE ═══════════════ */}
             <header className={`rm-header${scrolled ? ' is-scrolled' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
                 <div className="acq-container rm-header-inner">
-                    {/* Logo BoomBooks + Slogan */}
-                    <Link to={user ? '/account' : '/'} className="rm-logo" aria-label={user ? 'BoomBooks — mon compte' : 'BoomBooks — accueil'}>
+                    {/* Logo BoomBooks (renvoie vers l'accueil du média) */}
+                    <Link to="/" className="rm-logo" aria-label="BoomBooks, accueil du média">
                         <div className="rm-logo-stack">
                             <span className="rm-logo-name">BoomBooks</span>
-                            <span className="rm-logo-tagline">l'antidote de l'ignorance</span>
                         </div>
                     </Link>
 
@@ -207,8 +206,28 @@ export default function Landing() {
                         )}
                     </nav>
 
-                    {/* Actions à droite : Connexion, Bouton d'action élégant */}
+                    {/* Actions à droite : Retour média, Connexion, Bouton d'action élégant */}
                     <div className="rm-top-actions">
+                        <Link
+                            to="/"
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 5,
+                                padding: '7px 12px',
+                                borderRadius: 4,
+                                border: '1px solid #D8D8D8',
+                                background: '#FFFFFF',
+                                color: '#111111',
+                                fontSize: 13,
+                                fontWeight: 700,
+                                textDecoration: 'none',
+                                whiteSpace: 'nowrap',
+                            }}
+                        >
+                            ← Accueil
+                        </Link>
+
                         <Link to={user ? '/account' : '/login'} className="rm-signin-link">
                             {user ? 'Mon compte' : 'Connexion'}
                         </Link>
@@ -237,10 +256,9 @@ export default function Landing() {
                 {/* Menu déroulant mobile épuré */}
                 <div className={`rm-mobile-drawer${menuOpen ? ' is-open' : ''}`}>
                     <div className="rm-mobile-drawer-head">
-                        <Link to={user ? '/account' : '/'} className="rm-logo" onClick={() => setMenuOpen(false)} aria-label={user ? 'BoomBooks — mon compte' : 'BoomBooks — accueil'}>
+                        <Link to="/" className="rm-logo" onClick={() => setMenuOpen(false)} aria-label="BoomBooks, accueil du média">
                             <div className="rm-logo-stack">
                                 <span className="rm-logo-name">BoomBooks</span>
-                                <span className="rm-logo-tagline">l'antidote de l'ignorance</span>
                             </div>
                         </Link>
                         <div className="rm-top-actions">
@@ -522,9 +540,8 @@ export default function Landing() {
             <footer className="acq-footer">
                 <div className="acq-container">
                     <div className="acq-footer-brand">
-                        <Link to={user ? '/account' : '/'} className="acq-footer-logo-stack">
+                        <Link to="/" className="acq-footer-logo-stack">
                             <span className="acq-footer-logo-name">BoomBooks</span>
-                            <span className="acq-footer-logo-tagline">l'antidote de l'ignorance</span>
                         </Link>
                     </div>
 

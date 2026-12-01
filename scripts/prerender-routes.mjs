@@ -7,6 +7,85 @@ const BASE_URL = 'https://www.boombooks.online';
 
 const PAGES = [
   {
+    slug: 'batisseurs',
+    title: 'Bâtisseurs · BoomBooks',
+    desc: 'Entrepreneurs, grandes fortunes africaines, stratégies de création de richesse, investissement BRVM et secteurs porteurs sur BoomBooks.',
+    html: `
+      <main style="max-width:760px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111111;line-height:1.65;">
+        <header style="margin-bottom:28px;">
+          <a href="/" style="font-family:'EB Garamond',Georgia,serif;font-size:32px;font-weight:700;color:#1877F2;text-decoration:none;">BoomBooks</a>
+        </header>
+        <h1 style="font-family:'EB Garamond',Georgia,serif;font-size:38px;line-height:1.15;margin:0 0 14px;">Bâtisseurs</h1>
+        <p style="color:#5A5A5A;margin:0 0 20px;">Portraits d’entrepreneurs africains, classements des grandes fortunes, analyses de secteurs porteurs et stratégies concrètes d’investissement à la BRVM.</p>
+        <nav aria-label="Rubriques BoomBooks" style="margin-top:24px;font-size:14px;">
+          <a href="/">Accueil</a> · <a href="/histoire">Histoire</a> · <a href="/boutique">Boutique</a> · <a href="/plateformes">Plateformes</a> · <a href="/methode-pggi">Test PGGI</a>
+        </nav>
+      </main>`,
+  },
+  {
+    slug: 'histoire',
+    title: 'Histoire · BoomBooks',
+    desc: 'Empires économiques, institutions financières africaines et récits des grands patrimoines à travers l’histoire sur BoomBooks.',
+    html: `
+      <main style="max-width:760px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111111;line-height:1.65;">
+        <header style="margin-bottom:28px;">
+          <a href="/" style="font-family:'EB Garamond',Georgia,serif;font-size:32px;font-weight:700;color:#1877F2;text-decoration:none;">BoomBooks</a>
+        </header>
+        <h1 style="font-family:'EB Garamond',Georgia,serif;font-size:38px;line-height:1.15;margin:0 0 14px;">Histoire</h1>
+        <p style="color:#5A5A5A;margin:0 0 20px;">Empires économiques africains, genèse de la BRVM, parcours de pionniers industriels et enseignements concrets tirés de l’histoire économique.</p>
+        <nav aria-label="Rubriques BoomBooks" style="margin-top:24px;font-size:14px;">
+          <a href="/">Accueil</a> · <a href="/batisseurs">Bâtisseurs</a> · <a href="/boutique">Boutique</a> · <a href="/plateformes">Plateformes</a> · <a href="/methode-pggi">Test PGGI</a>
+        </nav>
+      </main>`,
+  },
+  {
+    slug: 'boutique',
+    title: 'Boutique & Services · BoomBooks',
+    desc: 'Livres phares BoomBooks (En route vers la liberté financière, Guide complet BRVM), formation vidéo BRVM, abonnements et Le Cabinet BoomBooks sur boombooks.shop.',
+    html: `
+      <main style="max-width:760px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111111;line-height:1.65;">
+        <header style="margin-bottom:28px;">
+          <a href="/" style="font-family:'EB Garamond',Georgia,serif;font-size:32px;font-weight:700;color:#1877F2;text-decoration:none;">BoomBooks</a>
+        </header>
+        <h1 style="font-family:'EB Garamond',Georgia,serif;font-size:38px;line-height:1.15;margin:0 0 14px;">Boutique &amp; Services BoomBooks</h1>
+        <p style="color:#5A5A5A;margin:0 0 20px;">Accédez à plus de 1 000 livres numériques, nos guides pratiques BRVM et liberté financière (655 FCFA), la formation vidéo BRVM et Le Cabinet BoomBooks sur boombooks.shop (paiement Mobile Money dans 25 pays africains).</p>
+        <p><a href="https://boombooks.shop">Accéder à la librairie boombooks.shop</a></p>
+        <nav aria-label="Rubriques BoomBooks" style="margin-top:24px;font-size:14px;">
+          <a href="/">Accueil</a> · <a href="/batisseurs">Bâtisseurs</a> · <a href="/histoire">Histoire</a> · <a href="/plateformes">Plateformes</a> · <a href="/methode-pggi">Test PGGI</a>
+        </nav>
+      </main>`,
+  },
+  {
+    slug: 'plateformes',
+    title: 'Plateformes & Contact · BoomBooks',
+    desc: 'Retrouvez BoomBooks sur boombooks.shop, WhatsApp (+237 674 246 355), TikTok (@boombooks2), Facebook (@boombooks5) et contactez la rédaction.',
+    html: `
+      <main style="max-width:760px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111111;line-height:1.65;">
+        <header style="margin-bottom:28px;">
+          <a href="/" style="font-family:'EB Garamond',Georgia,serif;font-size:32px;font-weight:700;color:#1877F2;text-decoration:none;">BoomBooks</a>
+        </header>
+        <h1 style="font-family:'EB Garamond',Georgia,serif;font-size:38px;line-height:1.15;margin:0 0 14px;">Nos Plateformes &amp; Contact</h1>
+        <p style="color:#5A5A5A;margin:0 0 20px;">Librairie boombooks.shop, WhatsApp officiel (+237 674 246 355), TikTok (@boombooks2), Facebook (@boombooks5) et rédaction (www.boombooks1@gmail.com).</p>
+        <nav aria-label="Rubriques BoomBooks" style="margin-top:24px;font-size:14px;">
+          <a href="/">Accueil</a> · <a href="/batisseurs">Bâtisseurs</a> · <a href="/histoire">Histoire</a> · <a href="/boutique">Boutique</a> · <a href="/methode-pggi">Test PGGI</a>
+        </nav>
+      </main>`,
+  },
+  {
+    slug: 'methode-pggi',
+    title: 'Méthode PGGI (Penser, Gagner, Gérer, Investir) · BoomBooks',
+    desc: 'Découvrez la Méthode PGGI en 4 étapes conçue pour l’Afrique francophone et passez votre test financier gratuit en 2 minutes.',
+    html: `
+      <main style="max-width:760px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111111;line-height:1.65;">
+        <header style="margin-bottom:28px;">
+          <a href="/" style="font-family:'EB Garamond',Georgia,serif;font-size:32px;font-weight:700;color:#1877F2;text-decoration:none;">BoomBooks</a>
+        </header>
+        <h1 style="font-family:'EB Garamond',Georgia,serif;font-size:38px;line-height:1.15;margin:0 0 14px;">La Méthode PGGI : Penser, Gagner, Gérer, Investir</h1>
+        <p style="color:#5A5A5A;margin:0 0 20px;">Le parcours en 4 étapes conçu par BoomBooks pour structurer ses finances en FCFA et investir sereinement à la BRVM.</p>
+        <p><a href="/test-pggi">Faire mon Test PGGI gratuit (7 questions)</a></p>
+      </main>`,
+  },
+  {
     slug: 'test-pggi',
     title: 'Test PGGI gratuit (7 questions) · BoomBooks',
     desc: 'Répondez à 7 questions en 2 minutes et découvrez votre étape actuelle dans la Méthode PGGI (Penser, Gagner, Gérer, Investir) avec le premier pas à faire dès aujourd’hui.',

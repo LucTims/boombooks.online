@@ -9,7 +9,7 @@
     flex: 1;
     display: none;
     position: relative;
-    background-image: url('/images/login-cover.png');
+    background-image: url('/images/login-cover.webp');
     background-size: cover;
     background-position: center;
 }

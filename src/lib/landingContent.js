@@ -324,7 +324,7 @@ export const LIBRARY_PLANS = [
 export const LANDING_FAQS = [
     {
         q: "Qu'est-ce que la Méthode PGGI de BoomBooks ?",
-        a: "La Méthode PGGI (Penser · Gagner · Gérer · Investir) est notre parcours en 4 étapes conçu pour l'Afrique francophone : d'abord transformer sa mentalité par la lecture (Penser), développer ses compétences pour augmenter ses revenus (Gagner), structurer son épargne (Gérer), puis investir concrètement à la Bourse Régionale des Valeurs Mobilières — BRVM (Investir).",
+        a: "La Méthode PGGI (Penser · Gagner · Gérer · Investir) est notre parcours en 4 étapes conçu pour l'Afrique francophone : d'abord transformer sa mentalité par la lecture (Penser), développer ses compétences pour augmenter ses revenus (Gagner), structurer son épargne (Gérer), puis investir concrètement à la Bourse Régionale des Valeurs Mobilières (BRVM).",
     },
     {
         q: 'Comment fonctionne l’accompagnement du Cabinet BoomBooks ?',

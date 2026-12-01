@@ -1,0 +1,570 @@
+/* Studio de Publication Articles BoomBooks (/admin/articles) */
+.adm-art-page {
+    min-height: 100vh;
+    background: #F6F7F9;
+    color: #111111;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding-bottom: 64px;
+}
+
+.adm-art-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E5E5E5;
+}
+
+.adm-art-header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.adm-art-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.adm-art-logo {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: #1877F2;
+    text-decoration: none;
+    line-height: 1;
+}
+
+.adm-art-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.adm-art-nav-link {
+    padding: 7px 13px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #5A5A5A;
+    text-decoration: none;
+    transition: background 150ms ease, color 150ms ease;
+}
+
+.adm-art-nav-link:hover {
+    background: #F3F4F6;
+    color: #111111;
+}
+
+.adm-art-nav-link.is-active {
+    background: #EEF4FE;
+    color: #1877F2;
+}
+
+.adm-art-container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 0;
+}
+
+.adm-art-top-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.adm-art-title {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: clamp(28px, 3.6vw, 40px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: #111111;
+    margin: 0 0 6px;
+}
+
+.adm-art-sub {
+    font-size: 14.5px;
+    color: #5A5A5A;
+    margin: 0;
+}
+
+.adm-art-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.adm-art-btn--blue {
+    background: #1877F2;
+    color: #FFFFFF;
+}
+
+.adm-art-btn--blue:hover {
+    background: #125EC4;
+}
+
+.adm-art-btn--dark {
+    background: #111111;
+    color: #FFFFFF;
+}
+
+.adm-art-btn--dark:hover {
+    background: #2C2C2C;
+}
+
+.adm-art-btn--ghost {
+    background: #FFFFFF;
+    color: #111111;
+    border-color: #D8D8D8;
+}
+
+.adm-art-btn--ghost:hover {
+    border-color: #111111;
+}
+
+.adm-art-btn--danger {
+    background: #FFF1F3;
+    color: #E41E3F;
+    border-color: #FBC7D1;
+}
+
+.adm-art-btn--danger:hover {
+    background: #E41E3F;
+    color: #FFFFFF;
+    border-color: #E41E3F;
+}
+
+.adm-art-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.adm-art-alert {
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.adm-art-alert--success {
+    background: #ECFDF3;
+    color: #166534;
+    border: 1px solid #BBF7D0;
+}
+
+.adm-art-alert--error {
+    background: #FFF1F2;
+    color: #BE123C;
+    border: 1px solid #FECDD3;
+}
+
+/* Bloc import Facebook */
+.adm-art-fb-box {
+    background: #EEF4FE;
+    border: 1px solid #C8DDFC;
+    border-radius: 8px;
+    padding: 22px;
+    margin-bottom: 24px;
+}
+
+.adm-art-fb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.adm-art-fb-head h2 {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #111111;
+    margin: 0;
+}
+
+.adm-art-fb-note {
+    font-size: 13.5px;
+    color: #36507A;
+    margin: 0 0 14px;
+    line-height: 1.5;
+}
+
+/* Carte formulaire */
+.adm-art-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.adm-art-card-title {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 23px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    color: #111111;
+}
+
+.adm-art-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.adm-art-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.adm-art-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.adm-art-field label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #333333;
+}
+
+.adm-art-input,
+.adm-art-select,
+.adm-art-textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #D4D4D4;
+    border-radius: 5px;
+    background: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14.5px;
+    color: #111111;
+    outline: none;
+    transition: border-color 150ms ease;
+}
+
+.adm-art-input:focus,
+.adm-art-select:focus,
+.adm-art-textarea:focus {
+    border-color: #1877F2;
+}
+
+.adm-art-textarea {
+    resize: vertical;
+    line-height: 1.65;
+}
+
+.adm-art-help {
+    font-size: 12.5px;
+    color: #6B7280;
+    margin-top: 2px;
+}
+
+.adm-art-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111111;
+    cursor: pointer;
+    padding: 8px 0;
+}
+
+.adm-art-checkbox input {
+    width: 18px;
+    height: 18px;
+    accent-color: #1877F2;
+}
+
+/* Zone Upload Image */
+.adm-art-upload-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.adm-art-preview {
+    width: 180px;
+    min-height: 140px;
+    border: 1px solid #E5E5E5;
+    border-radius: 6px;
+    background: #F7F7F7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.adm-art-preview img {
+    max-width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+}
+
+.adm-art-upload-controls {
+    flex: 1;
+    min-width: 240px;
+}
+
+.adm-art-savings {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: #ECFDF3;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Liste d'articles */
+.adm-art-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.adm-art-row {
+    background: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.adm-art-thumb {
+    width: 88px;
+    height: 88px;
+    border-radius: 5px;
+    background: #F3F4F6;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.adm-art-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.adm-art-row-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.adm-art-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.adm-art-badge {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 3px;
+}
+
+.adm-art-badge--cat {
+    background: #FEECEF;
+    color: #E41E3F;
+}
+
+.adm-art-badge--pub {
+    background: #ECFDF3;
+    color: #166534;
+}
+
+.adm-art-badge--draft {
+    background: #F3F4F6;
+    color: #4B5563;
+}
+
+.adm-art-badge--feat {
+    background: #EEF4FE;
+    color: #1877F2;
+}
+
+.adm-art-row-title {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #111111;
+    margin: 0 0 4px;
+    line-height: 1.2;
+}
+
+.adm-art-row-meta {
+    font-size: 12.5px;
+    color: #6B7280;
+}
+
+.adm-art-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.adm-art-submit-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 8px;
+}
+
+.adm-art-placement-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.adm-art-placement-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    border: 1.5px solid #D8D8D8;
+    border-radius: 6px;
+    background: #FFFFFF;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.adm-art-placement-card:hover {
+    border-color: #1877F2;
+}
+
+.adm-art-placement-card.is-active {
+    border-color: #1877F2;
+    background: #EEF4FE;
+    box-shadow: 0 4px 12px rgba(24, 119, 242, 0.12);
+}
+
+.adm-art-placement-wire {
+    display: grid;
+    gap: 3px;
+    height: 36px;
+    padding: 4px;
+    border-radius: 4px;
+    background: #F3F4F6;
+    border: 1px solid #E5E5E5;
+    margin-bottom: 4px;
+}
+
+.adm-art-placement-wire--hero {
+    grid-template-columns: 2fr 1fr;
+}
+
+.adm-art-placement-wire--side {
+    grid-template-columns: 2fr 1fr;
+}
+
+.adm-art-placement-wire--grid {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.adm-art-wire-box {
+    border-radius: 2px;
+    background: #D4D8DF;
+}
+
+.adm-art-wire-box.is-on {
+    background: #1877F2;
+}
+
+.adm-art-wire-stack {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+}
+
+.adm-art-placement-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #111111;
+}
+
+.adm-art-placement-desc {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #5A5A5A;
+}
+
+.adm-art-badge--side {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+@media (max-width: 768px) {
+    .adm-art-grid-2,
+    .adm-art-grid-3,
+    .adm-art-placement-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-art-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .adm-art-row-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .adm-art-nav-link {
+        padding: 6px 9px;
+        font-size: 12.5px;
+    }
+
+    .adm-art-logo {
+        font-size: 24px;
+    }
+}
