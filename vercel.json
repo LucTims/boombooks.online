@@ -1,6 +1,15 @@
 {
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/.well-known/oauth-protected-resource", "destination": "/api/mcp-oauth?action=protected-resource" },
+    { "source": "/.well-known/oauth-protected-resource/:path*", "destination": "/api/mcp-oauth?action=protected-resource" },
+    { "source": "/.well-known/oauth-authorization-server", "destination": "/api/mcp-oauth?action=auth-server" },
+    { "source": "/.well-known/oauth-authorization-server/:path*", "destination": "/api/mcp-oauth?action=auth-server" },
+    { "source": "/.well-known/openid-configuration", "destination": "/api/mcp-oauth?action=auth-server" },
+    { "source": "/oauth/register", "destination": "/api/mcp-oauth?action=register" },
+    { "source": "/oauth/authorize", "destination": "/api/mcp-oauth?action=authorize" },
+    { "source": "/oauth/token", "destination": "/api/mcp-oauth?action=token" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/article/:slug", "destination": "/api/article?slug=:slug" },
     { "source": "/batisseurs", "destination": "/_pages/batisseurs.html" },
@@ -55,6 +64,12 @@
     },
     {
       "source": "/read/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/(mcp|api/.*|oauth/.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]

@@ -3,6 +3,9 @@ Allow: /
 Disallow: /admin
 Disallow: /account
 Disallow: /read/
+Disallow: /api/
+Disallow: /mcp
+Disallow: /oauth/
 
 # Autorisation explicite des moteurs de recherche et assistants IA
 User-agent: OAI-SearchBot
