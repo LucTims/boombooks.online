@@ -528,14 +528,14 @@ export default function AccountV2({ previewMode = false }) {
     const refreshProfileRef = useRef(refreshProfile);
     useEffect(() => { refreshProfileRef.current = refreshProfile; }, [refreshProfile]);
 
-    const isAdmin = Boolean(
-        user && ((user.email || '').toLowerCase().trim() === 'www.martau@gmail.com' || authProfile?.role === 'admin' || fullProfile?.role === 'admin')
-    );
-
     const [loadingData, setLoadingData] = useState(true);
     const [fullProfile, setFullProfile] = useState(null);
     const [ownedBooks, setOwnedBooks] = useState([]);
     const [subBooks, setSubBooks] = useState([]);
+
+    const isAdmin = Boolean(
+        user && ((user.email || '').toLowerCase().trim() === 'www.martau@gmail.com' || authProfile?.role === 'admin' || fullProfile?.role === 'admin')
+    );
 
     const [libFilter, setLibFilter] = useState('all');
     const [libCat, setLibCat] = useState('all');
@@ -616,7 +616,7 @@ export default function AccountV2({ previewMode = false }) {
                 const [profRes, accessRes, ordersRes] = await Promise.all([
                     supabase
                         .from('profiles')
-                        .select('id, full_name, country, phone, created_at, subscription_plan, subscription_end_date, current_streak, total_pages_read, visit_count, pggi_stage, pggi_second_stage, pggi_completed_at')
+                        .select('id, role, full_name, country, phone, created_at, subscription_plan, subscription_end_date, current_streak, total_pages_read, visit_count, pggi_stage, pggi_second_stage, pggi_completed_at')
                         .eq('id', user.id)
                         .single(),
                     supabase

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Component, Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import { CurrencyProvider } from './lib/CurrencyContext';
@@ -36,6 +36,50 @@ const AdminPggi = lazy(() => import('./pages/AdminPggi'));
 const AdminArticles = lazy(() => import('./pages/AdminArticles'));
 const AdminGuard = lazy(() => import('./components/AdminGuard'));
 const LiberteFinanciereOffer = lazy(() => import('./pages/LiberteFinanciereOffer'));
+
+class AppErrorBoundary extends Component {
+    constructor(props) {
+        super(props);
+        this.state = { hasError: false };
+    }
+
+    static getDerivedStateFromError() {
+        return { hasError: true };
+    }
+
+    componentDidCatch(error, info) {
+        console.error('[AppErrorBoundary]', error, info);
+    }
+
+    render() {
+        if (this.state.hasError) {
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', fontFamily: 'system-ui, -apple-system, sans-serif', color: '#111' }}>
+                    <h1 style={{ fontSize: 22, marginBottom: 8 }}>Une erreur est survenue</h1>
+                    <p style={{ color: '#5A5A5A', fontSize: 14, maxWidth: 420, marginBottom: 20 }}>
+                        Impossible d’afficher cette page pour le moment. Essayez de recharger ou de revenir à l’accueil.
+                    </p>
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+                        <button
+                            type="button"
+                            onClick={() => window.location.reload()}
+                            style={{ padding: '10px 18px', borderRadius: 8, border: 'none', background: '#1877F2', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                            Recharger la page
+                        </button>
+                        <a
+                            href="/"
+                            style={{ padding: '10px 18px', borderRadius: 8, border: '1px solid #D1D5DB', color: '#111', textDecoration: 'none', fontWeight: 600 }}
+                        >
+                            Retour à l’accueil
+                        </a>
+                    </div>
+                </div>
+            );
+        }
+        return this.props.children;
+    }
+}
 
 function RouteLoader() {
     return (
@@ -190,6 +234,7 @@ export default function App() {
                         <AnalyticsTracker />
                         <ScrollToTop />
                         <PageSEO />
+                        <AppErrorBoundary>
                         <Suspense fallback={<RouteLoader />}>
                         <Routes>
                             {/* ── Pages Média BoomBooks (Style Forbes : Noir / Rouge / Blanc) ── */}
@@ -232,6 +277,7 @@ export default function App() {
                             <Route path="/reset-password" element={<ResetPassword />} />
                         </Routes>
                         </Suspense>
+                        </AppErrorBoundary>
                     </BrowserRouter>
                 </FavoritesProvider>
             </AuthProvider>
