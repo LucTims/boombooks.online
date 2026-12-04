@@ -54,6 +54,7 @@ export default function AdminArticles() {
     const [articles, setArticles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [revisingAi, setRevisingAi] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [uploadNote, setUploadNote] = useState('');
     const [rawFacebookPost, setRawFacebookPost] = useState('');
@@ -158,8 +159,62 @@ export default function AdminArticles() {
         }));
         setFeedback({
             type: 'success',
-            text: 'Post nettoyé automatiquement : polices Unicode converties, mots censurés réparés et mentions Facebook retirées.',
+            text: 'Post nettoyé automatiquement : polices Unicode converties, mots censurés réparés, CTA Facebook et fautes courantes corrigés.',
         });
+    };
+
+    const handleAiReviseFacebook = async () => {
+        const sourceText = rawFacebookPost.trim()
+            || [form.title.trim(), form.content.trim()].filter(Boolean).join('\n\n');
+        if (!sourceText) {
+            setFeedback({ type: 'error', text: 'Collez d’abord votre post Facebook ou saisissez un texte à réviser.' });
+            return;
+        }
+
+        setRevisingAi(true);
+        setFeedback(null);
+
+        try {
+            const { data: sessionData } = await supabase.auth.getSession();
+            const accessToken = sessionData?.session?.access_token;
+            if (!accessToken) {
+                throw new Error('Session administrateur expirée. Reconnectez-vous.');
+            }
+
+            const resp = await fetch('/api/revise-article', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({ raw_text: sourceText }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                throw new Error(data.error || `Erreur serveur (${resp.status})`);
+            }
+
+            setForm((prev) => ({
+                ...prev,
+                title: data.title || prev.title,
+                slug: prev.id ? prev.slug : (data.slug || prev.slug),
+                excerpt: data.excerpt || prev.excerpt,
+                content: data.content || prev.content,
+                category: data.category || prev.category,
+                read_time: data.readTime || prev.read_time,
+                cta_preset: data.ctaPreset || prev.cta_preset,
+                image_alt: data.imageAlt || data.title || prev.image_alt,
+            }));
+
+            setFeedback({
+                type: 'success',
+                text: data.aiNote || 'Article révisé : orthographe corrigée, traces Facebook supprimées et structure SEO/IA appliquée.',
+            });
+        } catch (err) {
+            setFeedback({ type: 'error', text: err.message || 'Impossible de lancer la révision IA.' });
+        } finally {
+            setRevisingAi(false);
+        }
     };
 
     const handleImageUpload = async (e) => {
@@ -467,19 +522,30 @@ export default function AdminArticles() {
                         {/* Étape 1 : Coller un post Facebook brut */}
                         <section className="adm-art-fb-box">
                             <div className="adm-art-fb-head">
-                                <h2>1. Coller votre post Facebook (correction automatique)</h2>
-                                <button
-                                    type="button"
-                                    className="adm-art-btn adm-art-btn--blue"
-                                    onClick={handleAutoCleanFacebook}
-                                >
-                                    Corriger et préparer automatiquement
-                                </button>
+                                <h2>1. Coller votre post Facebook (correction & révision SEO)</h2>
+                                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                    <button
+                                        type="button"
+                                        className="adm-art-btn adm-art-btn--ghost"
+                                        onClick={handleAutoCleanFacebook}
+                                        disabled={revisingAi}
+                                    >
+                                        Nettoyage rapide
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="adm-art-btn adm-art-btn--blue"
+                                        onClick={handleAiReviseFacebook}
+                                        disabled={revisingAi}
+                                    >
+                                        {revisingAi ? 'Révision IA en cours...' : 'Réviser avec l’IA (Orthographe + SEO)'}
+                                    </button>
+                                </div>
                             </div>
                             <p className="adm-art-fb-note">
-                                Collez votre texte tel quel : les polices grasses Unicode, les mots censurés (r!chesse,
-                                @rgent, m!ll!arda!re, f!nance...), les mentions « en commentaire » et les tirets longs
-                                seront corrigés en un clic.
+                                Collez votre texte tel quel : polices Unicode, mots censurés (r!chesse, @rgent, m!ll!ons...),
+                                appels « en commentaire », CTA Facebook (abonne-toi, like, partage, hashtags) et fautes
+                                d’orthographe sont corrigés et restructurés pour Google et les moteurs IA.
                             </p>
                             <textarea
                                 className="adm-art-textarea"

@@ -1,15 +1,19 @@
 /**
- * Nettoyeur automatique de posts Facebook / Telegram pour BoomBooks Media.
+ * Nettoyeur automatique avancé de posts Facebook / Telegram pour BoomBooks Media.
  * - Convertit les polices Unicode grasses/italiques en vrai texte (SEO Google).
- * - Répare les mots anti-censure Facebook (r!chesse, @rgent, m!ll!arda!re, f!nance...).
- * - Retire les artefacts de copie Telegram/WhatsApp et les mentions "en commentaire".
- * - Retire les tirets cadratins et structure le titre, les sous-titres et l'extrait.
+ * - Répare les mots anti-censure Facebook (r!chesse, @rgent, m!ll!arda!re, f!nance, m0nnaie...).
+ * - Retire les artefacts de copie Telegram/WhatsApp, les appels "en commentaire",
+ *   les CTA réseaux sociaux (abonne-toi, like, partage, inbox, lien en bio, hashtags)
+ *   et les signatures Facebook répétitives.
+ * - Corrige les fautes courantes de frappe/accents et retire tous les tirets cadratins.
+ * - Extrait titre, slug, extrait, catégorie, CTA et directives optionnelles (#une, #histoire...).
  */
 
 const ACRONYMS = new Set([
     'BRVM', 'BVMAC', 'UEMOA', 'CEMAC', 'FCFA', 'PGGI', 'PME', 'PMI', 'B2B', 'B2C',
     'EBOMAF', 'CGE', 'BOA', 'KMO', 'SGI', 'IB', 'IA', 'CEO', 'PDG', 'PIB', 'TVA',
-    'USA', 'ONU', 'OHADA', 'BCEAO', 'BEAC', 'MTN', 'TOP', 'PDF', 'EPUB',
+    'USA', 'ONU', 'OHADA', 'BCEAO', 'BEAC', 'MTN', 'TOP', 'PDF', 'EPUB', 'MIT',
+    'GNC', 'GPL', 'GNL', 'NADDC', 'SEO', 'ROI', 'ETF', 'TV', 'RDC', 'RCA', 'EAU',
 ]);
 
 /** Convertit un point de code Unicode mathématique (gras, sans-serif, italique) en ASCII. */
@@ -57,20 +61,18 @@ export function normalizeUnicodeFonts(str) {
     return out;
 }
 
-/** Répare la censure Facebook (@rgent, r!chesse, m!ll!arda!re, f!nance...) sans casser les URL/emails. */
+/** Répare la censure Facebook (@rgent, r!chesse, m!ll!arda!re, f!nance, m0nnaie...) sans casser les URL/emails. */
 export function repairCensoredWords(text) {
-    // On découpe en tokens pour protéger les URL et adresses email
     return text.replace(/\S+/g, (token) => {
         if (/^https?:\/\//i.test(token) || /^www\./i.test(token)) return token;
         if (/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(token)) return token;
 
         let t = token;
-        // Cas fréquents avec @ au début du mot ou après apostrophe (l'@rgent, @rgent, d'@rgent)
+        // @ au début d'un mot ou après apostrophe (l'@rgent, @rgent, d'@rgent)
         t = t.replace(/(^|['’(["«])@(?=[a-zA-ZÀ-ÿ])/g, '$1a');
         // @ à l'intérieur d'un mot (p@uvre, m@rché, g@gner)
         t = t.replace(/([a-zA-ZÀ-ÿ])@([a-zA-ZÀ-ÿ])/g, '$1a$2');
         // ! à l'intérieur d'un mot (r!chesse, m!ll!arda!re, f!nance, M!LL!ONS)
-        // On boucle 3 fois car un mot comme "m!ll!arda!re" contient plusieurs "!"
         for (let k = 0; k < 4; k += 1) {
             t = t.replace(/([a-zA-ZÀ-ÿ])!([a-zA-ZÀ-ÿ])/g, (_, prev, next) => {
                 const isUpper = prev === prev.toUpperCase() && prev !== prev.toLowerCase()
@@ -78,10 +80,97 @@ export function repairCensoredWords(text) {
                 return `${prev}${isUpper ? 'I' : 'i'}${next}`;
             });
         }
-        // Cas $ utilisé comme "s" dans un mot (ex. bu$iness) sans casser "550 MILLIONS $"
+        // $ utilisé comme "s" dans un mot (bu$iness, inve$tir) sans casser "550 MILLIONS $"
         t = t.replace(/([a-zA-ZÀ-ÿ])\$([a-zA-ZÀ-ÿ])/g, '$1s$2');
+        // 0 ou 3 utilisés comme o / e entre deux lettres (m0nnaie, p0uvre, r3ligion, pr0phète)
+        t = t.replace(/([a-zA-ZÀ-ÿ])0([a-zA-ZÀ-ÿ])/g, '$1o$2');
+        t = t.replace(/([a-zA-ZÀ-ÿ])3([a-zA-ZÀ-ÿ])/g, '$1e$2');
+        // Astérisques d'auto-censure courants (a*gent, m*rt, p*uvre)
+        t = t.replace(/\b(l['’]|d['’])?a\*gent\b/gi, '$1argent');
+        t = t.replace(/\bp\*uvre(s?)\b/gi, 'pauvre$1');
+        t = t.replace(/\bm\*rt(s?)\b/gi, 'mort$1');
         return t;
     });
+}
+
+const COMMON_FRENCH_FIXES = [
+    [/\bbi[eé]nsur\b/gi, 'bien sûr'],
+    [/\bmalgr[eé]s\b/gi, 'malgré'],
+    [/\bparmis\b/gi, 'parmi'],
+    [/\bbaucoup\b/gi, 'beaucoup'],
+    [/\bparceque\b/gi, 'parce que'],
+    [/\bquelquechose\b/gi, 'quelque chose'],
+    [/\bquand meme\b/gi, 'quand même'],
+    [/\bd['’]ailleur\b/gi, 'd’ailleurs'],
+    [/\baujourd\s+hui\b/gi, 'aujourd’hui'],
+    [/\bc['’]est\s+a\s+dire\b/gi, 'c’est-à-dire'],
+    [/\bpeut\s+etre\b/gi, 'peut-être'],
+    [/\ba\s+propos\b/gi, 'à propos'],
+    [/\bcote\s+d['’]ivoire\b/gi, 'Côte d’Ivoire'],
+    [/\betats[- ]unis\b/gi, 'États-Unis'],
+    [/\bdeveloppement\b/gi, 'développement'],
+    [/\beconomie(s?)\b/gi, 'économie$1'],
+    [/\beconomique(s?)\b/gi, 'économique$1'],
+    [/\bindependance\b/gi, 'indépendance'],
+    [/\breussite(s?)\b/gi, 'réussite$1'],
+    [/\breussir\b/gi, 'réussir'],
+    [/\bverite(s?)\b/gi, 'vérité$1'],
+    [/\brealite(s?)\b/gi, 'réalité$1'],
+    [/\bsociete(s?)\b/gi, 'société$1'],
+    [/\bopportunite(s?)\b/gi, 'opportunité$1'],
+    [/\beducation\b/gi, 'éducation'],
+    [/\bgeneration(s?)\b/gi, 'génération$1'],
+    [/\bstrategie(s?)\b/gi, 'stratégie$1'],
+    [/\bsysteme(s?)\b/gi, 'système$1'],
+    [/\bprobleme(s?)\b/gi, 'problème$1'],
+    [/\bmethode(s?)\b/gi, 'méthode$1'],
+    [/\bepargne(s?)\b/gi, 'épargne$1'],
+    [/\binteret(s?)\b/gi, 'intérêt$1'],
+    [/\betape(s?)\b/gi, 'étape$1'],
+    [/\bcreer\b/gi, 'créer'],
+    [/\bdeja\b/gi, 'déjà'],
+    [/\betre\b/gi, 'être'],
+    [/\bapres\b/gi, 'après'],
+    [/\btres\b/gi, 'très'],
+    [/\bmeme(s?)\b/gi, 'même$1'],
+];
+
+function preserveInitialCase(original, replacement) {
+    if (!original) return replacement;
+    if (original === original.toUpperCase() && original !== original.toLowerCase()) {
+        return replacement.toUpperCase();
+    }
+    if (original[0] === original[0].toUpperCase() && original[0] !== original[0].toLowerCase()) {
+        return replacement.charAt(0).toUpperCase() + replacement.slice(1);
+    }
+    return replacement;
+}
+
+/** Corrige les fautes fréquentes de frappe et d'accents sans toucher aux URLs. */
+export function fixCommonFrenchTypos(line) {
+    if (!line) return '';
+    // Protéger les URLs temporairement
+    const urls = [];
+    let safe = line.replace(/https?:\/\/\S+/gi, (m) => {
+        urls.push(m);
+        return `__URL_${urls.length - 1}__`;
+    });
+
+    for (const [regex, replacement] of COMMON_FRENCH_FIXES) {
+        safe = safe.replace(regex, (match, ...args) => {
+            const expanded = replacement.replace(/\$(\d+)/g, (_, n) => args[Number(n) - 1] || '');
+            return preserveInitialCase(match, expanded);
+        });
+    }
+
+    // Typographie française basique : pas d'espace avant virgule/point, espace après virgule si collé à une lettre
+    safe = safe
+        .replace(/\s+([.,])/g, '$1')
+        .replace(/([,;])([a-zA-ZÀ-ÿ])/g, '$1 $2')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+
+    return safe.replace(/__URL_(\d+)__/g, (_, idx) => urls[Number(idx)] || '');
 }
 
 function isMostlyUppercase(str) {
@@ -93,6 +182,9 @@ function isMostlyUppercase(str) {
 
 const PROPER_NOUNS = {
     afrique: 'Afrique',
+    arabie: 'Arabie',
+    saoudite: 'Saoudite',
+    qatar: 'Qatar',
     boombooks: 'BoomBooks',
     burkina: 'Burkina',
     faso: 'Faso',
@@ -104,6 +196,8 @@ const PROPER_NOUNS = {
     togo: 'Togo',
     mali: 'Mali',
     niger: 'Niger',
+    nigeria: 'Nigeria',
+    nigéria: 'Nigeria',
     gabon: 'Gabon',
     congo: 'Congo',
     guinee: 'Guinée',
@@ -118,15 +212,16 @@ const PROPER_NOUNS = {
     cotonou: 'Cotonou',
     lomé: 'Lomé',
     bamako: 'Bamako',
+    abuja: 'Abuja',
+    lagos: 'Lagos',
+    tesla: 'Tesla',
 };
 
 /** Transforme un titre tout en MAJUSCULES en casse éditoriale propre tout en gardant les acronymes et pays. */
 function smartSentenceCase(line) {
     if (!isMostlyUppercase(line)) return line;
     const lower = line.toLowerCase();
-    // Capitalise la première lettre alphabétique
     const capitalized = lower.replace(/([a-zà-ÿ])/, (m) => m.toUpperCase());
-    // Restaure les acronymes connus (BRVM, FCFA, EBOMAF...) et noms propres africains
     return capitalized.replace(/\b([a-zA-ZÀ-ÿ0-9]+)\b/g, (word) => {
         const up = word.toUpperCase();
         if (ACRONYMS.has(up)) return up;
@@ -150,12 +245,109 @@ function smartHeadingCase(line) {
     });
 }
 
-/** Retire les emojis en début/fin de titre pour garder un rendu presse sobre. */
+/** Retire les emojis en début/fin de ligne ou de titre pour garder un rendu presse sobre. */
 function stripEdgeEmojis(str) {
-    return str
+    return String(str || '')
         .replace(/^[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D\s]+/gu, '')
         .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D\s]+$/gu, '')
         .trim();
+}
+
+/** Retire les emojis typiques de posts Facebook dans le texte (👇, 🔥, 👉, 💬, 💯...). */
+function stripSocialEmojis(str) {
+    return String(str || '')
+        .replace(/(?:👇|👆|👉|👈|🔥|💯|💬|🚀|⚡|🎯|🙌|👏|❤️|❤|💙|💛|💚|🖤|🤍|📌|📢|🔔|📲|💎|🏆|✅|☑️|☑|❌|⭐|🌟|💰|💸|📈|📉|😱|🤯|😂|🤣|😍|🙏)+/gu, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+}
+
+const HAS_REAL_URL = /https?:\/\/\S+/i;
+
+const PURE_FACEBOOK_LINE_PATTERNS = [
+    // Appels aux commentaires Facebook
+    /\b(en\s+commentaire|dans\s+les\s+commentaires|premier\s+commentaire|en\s+com\b|en\s+commentaires)\b/i,
+    /^(écris|ecris|écrivez|ecrivez|commente|commentez|mets|mettez|tape|tapez|réponds|reponds|répondez|repondez|dis[- ]?(le|moi|nous)|dites[- ]?(le|moi|nous)|laisse|laissez)\b.*\b(commentaire|oui|je veux|livre|guide|info|prêt|pret|amen|bravo)\b/i,
+    // Appels lien en bio / inbox / DM / MP
+    /\b(lien\s+(est\s+)?(en|dans\s+la)\s+bio|clique\s+sur\s+le\s+lien\s+en\s+(bio|commentaire)|en\s+inbox|en\s+mp\b|en\s+dm\b|message\s+privé)\b/i,
+    // Appels à s'abonner / liker / partager / taguer / enregistrer
+    /^(abonne[- ]?toi|abonnez[- ]?vous|suis[- ]?(nous|la\s+page|boombooks)|suivez[- ]?(nous|la\s+page)|like\s+et\s+partage|aime\s+et\s+partage|partage\s+(ce\s+post|cette\s+publication|à\s+un\s+ami|avec\s+tes\s+amis|autour\s+de\s+toi)|identifie\s+un\s+ami|tag(ue)?\s+un\s+ami|enregistre\s+(ce\s+post|cette\s+publication)|active\s+la\s+cloche)\b/i,
+    /\b(partage\s+(ce\s+post|cette\s+publication)|identifie\s+un\s+ami|tag(ue)?\s+un\s+ami|abonne[- ]?toi\s+(à|pour)|like\s+si\s+tu)\b/i,
+    // Signatures Facebook répétitives
+    /^boombooks\s*[:|–—-]\s*(l['’]antidote|parce\s+que|le\s+média|éveil|éducation)/i,
+    /^©\s*boombooks\b/i,
+    // Artefacts UI Facebook
+    /^(voir\s+plus|see\s+more|afficher\s+la\s+suite|j['’]aime\s*·\s*commenter|traduction\s+automatique)\.?$/i,
+    // Lignes composées uniquement de hashtags (#afrique #business #boombooks)
+    /^(#\S+\s*)+$/,
+    // Lignes séparateurs décoratifs (___, ---, ***, ===, •••)
+    /^[-_=*•·.~]{3,}$/,
+];
+
+/** Nettoie ou filtre une ligne issue d'un post Facebook. Retourne null si la ligne entière doit être supprimée. */
+function cleanOrDropFacebookLine(line) {
+    if (!line) return '';
+
+    const hasUrl = HAS_REAL_URL.test(line);
+
+    // Si une phrase contient une vraie réflexion suivie d'une relance "Dis-le en commentaire",
+    // on supprime uniquement la relance Facebook si la première phrase reste utile,
+    // ou on supprime toute la ligne si c'est purement une question d'engagement Facebook.
+    if (!hasUrl && /\b(en\s+commentaire|dans\s+les\s+commentaires|premier\s+commentaire)\b/i.test(line)) {
+        // Si toute la ligne est une question courte d'engagement ("Et toi, qu'en penses-tu ? Dis-le en commentaire"), on la supprime
+        if (/^(et\s+toi|et\s+vous|quel|quelle|quels|quelles|tu\s+en\s+penses|vous\s+en\s+pensez|qu['’]en\s+penses|dis[- ]|dites[- ]|écris|ecris|commente|réponds|reponds|laisse|clique|le\s+lien|lien)/i.test(line)) {
+            return null;
+        }
+        const stripped = line
+            .replace(/[^.!?]*\b(en\s+commentaire|dans\s+les\s+commentaires|premier\s+commentaire)[^.!?]*[.!?]?/gi, '')
+            .trim();
+        if (stripped.length < 25) return null;
+        return stripped;
+    }
+
+    // Si la ligne contient un vrai lien https:// (ex: boombooks.shop ou wa.me), on la garde en retirant juste les bouts "en commentaire"
+    if (hasUrl) {
+        return line
+            .replace(/\s*\(?\s*le\s+lien\s+est\s+en\s+commentaire\.?\s*\)?/gi, '')
+            .replace(/\s*clique\s+en\s+commentaire\.?/gi, '')
+            .trim();
+    }
+
+    for (const pattern of PURE_FACEBOOK_LINE_PATTERNS) {
+        if (pattern.test(line)) {
+            return null;
+        }
+    }
+
+    return line;
+}
+
+/**
+ * Extrait les directives rapides optionnelles en début de message Telegram (#une, #droite, #histoire, #batisseurs, #brouillon)
+ * et retourne le texte sans ces tags.
+ */
+export function extractTelegramDirectives(rawInput) {
+    const directives = {
+        homePlacement: null,
+        category: null,
+        status: null,
+    };
+    let text = String(rawInput || '');
+
+    // Vérifier uniquement la première ligne ou les hashtags en début de message
+    text = text.replace(/^\s*((?:#(?:une|hero|droite|side|grille|grid|histoire|batisseurs|bâtisseurs|brouillon|draft)\b\s*)+)/i, (_, tagBlock) => {
+        const tags = tagBlock.toLowerCase().match(/#[a-zà-ÿ]+/gi) || [];
+        for (const tag of tags) {
+            if (tag === '#une' || tag === '#hero') directives.homePlacement = 'hero';
+            else if (tag === '#droite' || tag === '#side') directives.homePlacement = 'side';
+            else if (tag === '#grille' || tag === '#grid') directives.homePlacement = 'grid';
+            else if (tag === '#histoire') directives.category = 'histoire';
+            else if (tag === '#batisseurs' || tag === '#bâtisseurs') directives.category = 'batisseurs';
+            else if (tag === '#brouillon' || tag === '#draft') directives.status = 'draft';
+        }
+        return '';
+    });
+
+    return { text: text.trim(), directives };
 }
 
 export function slugify(text) {
@@ -175,64 +367,57 @@ export function estimateReadTime(text) {
 }
 
 /**
- * Nettoie un post Facebook brut et renvoie tous les champs prêts pour le formulaire admin.
+ * Nettoie un post Facebook brut et renvoie tous les champs prêts pour le formulaire admin ou la publication.
  */
 export function cleanFacebookPost(rawInput) {
-    if (!rawInput || !rawInput.trim()) {
+    if (!rawInput || !String(rawInput).trim()) {
         return null;
     }
 
+    const { text: withoutDirectives, directives } = extractTelegramDirectives(rawInput);
+
     // 1. Retirer les en-têtes de copie Telegram/WhatsApp ("You are, [01/12/2026 06:05]")
-    let text = rawInput.replace(/\r\n/g, '\n');
-    // Si une ligne se coupe au milieu à cause d'un bloc "You are, [...]" on recolle proprement
-    text = text.replace(/\n*\s*You are,\s*\[\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}\]\s*\n*/gi, ' ');
+    let text = withoutDirectives.replace(/\r\n/g, '\n');
+    // Si un mot est coupé en deux par un saut Telegram ("sou\nYou are, [...]\ns les yeux"), on recolle sans espace
+    text = text.replace(
+        /([a-zà-ÿ])\s*\n*\s*You are,\s*\[\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}\]\s*\n*\s*([a-zà-ÿ])/gi,
+        '$1$2'
+    );
+    text = text.replace(/\n*\s*You are,\s*\[\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}\]\s*\n*/gi, '\n');
     text = text.replace(/^\s*\[?\d{1,2}\/\d{1,2}\/\d{4},?\s+\d{1,2}:\d{2}\]?\s*[^:\n]{0,30}:\s*/gm, '');
 
     // 2. Normaliser les polices Unicode Facebook
     text = normalizeUnicodeFonts(text);
 
-    // 3. Réparer les mots censurés (@rgent, r!chesse, m!ll!arda!re, f!nance...)
+    // 3. Réparer les mots censurés (@rgent, r!chesse, m!ll!arda!re, f!nance, m0nnaie...)
     text = repairCensoredWords(text);
 
-    // 4. Retirer les tirets cadratins (—) et demi-cadratins (–) pour un style humain
+    // 4. Retirer tous les tirets cadratins (—) et demi-cadratins (–)
     text = text.replace(/\s*[—–]\s*/g, ' : ');
 
-    // 5. Découper en lignes et filtrer les phrases réservées à Facebook
+    // 5. Découper en lignes, filtrer les CTA Facebook et corriger la typographie
     const rawLines = text.split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim());
 
     const keptLines = [];
-    for (const line of rawLines) {
-        if (!line) {
+    for (const rawLine of rawLines) {
+        if (!rawLine) {
             keptLines.push('');
             continue;
         }
 
-        // Supprimer les appels "en commentaire" propres à Facebook
-        if (/le lien est en commentaire/i.test(line)) {
-            const cleaned = line.replace(/\s*Le lien est en commentaire\.?/gi, '').trim();
-            if (cleaned) keptLines.push(cleaned);
-            continue;
-        }
-        if (/^(écris|ecris|commente|mets|tape)\s+["«']?[A-ZÀ-Ý0-9\s]+["»']?\s+en commentaire/i.test(line)) {
-            continue;
-        }
-        if (/en commentaire si tu es prêt/i.test(line)) {
-            continue;
-        }
-        // Signature finale répétitive "BoomBooks : Parce que..."
-        if (/^boombooks\s*[:|-]\s*parce que/i.test(line)) {
-            continue;
-        }
+        const cleanedLine = cleanOrDropFacebookLine(rawLine);
+        if (cleanedLine === null) continue;
+        if (!cleanedLine) continue;
 
-        keptLines.push(line);
+        keptLines.push(cleanedLine);
     }
 
     // 6. Extraire le titre (première ligne non vide)
     const firstIdx = keptLines.findIndex((l) => l.length > 0);
     if (firstIdx === -1) return null;
 
-    const rawTitle = stripEdgeEmojis(keptLines[firstIdx]);
-    const title = smartSentenceCase(rawTitle);
+    const rawTitle = stripEdgeEmojis(stripSocialEmojis(keptLines[firstIdx]));
+    const title = fixCommonFrenchTypos(smartSentenceCase(rawTitle)).replace(/\.+$/, '').trim();
 
     // 7. Transformer le corps de texte en Markdown propre (sous-titres ##, listes -)
     const bodyRawLines = keptLines.slice(firstIdx + 1);
@@ -246,26 +431,49 @@ export function cleanFacebookPost(rawInput) {
             continue;
         }
 
-        // Ligne numérotée de type "1. MAHAMADOU BONKOUNGOU" -> sous-titre ##
-        if (/^\d+\.\s+[A-ZÀ-Ý]/.test(line) && line.length < 95) {
-            const cleanHead = smartHeadingCase(stripEdgeEmojis(line));
-            formattedLines.push(`## ${cleanHead}`);
-            continue;
-        }
-
-        // Puces Facebook (✓, ✔, ✨, •, 👉) -> liste Markdown propre
-        if (/^[✓✔✨•👉▶▪▸]\s*/u.test(line)) {
-            const cleanItem = line.replace(/^[✓✔✨•👉▶▪▸]+\s*/u, '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]+$/gu, '').trim();
+        // Puces Facebook (✓, ✔, ✨, •, 👉, ▶, ▪, ▸, -, *) -> liste Markdown propre
+        if (/^[✓✔✨•👉▶▪▸*-]\s+/u.test(line)) {
+            const cleanItem = fixCommonFrenchTypos(
+                stripEdgeEmojis(stripSocialEmojis(line.replace(/^[✓✔✨•👉▶▪▸*-]+\s+/u, '')))
+            );
             if (cleanItem) formattedLines.push(`- ${cleanItem}`);
             continue;
         }
 
-        // Si une ligne entière est en MAJUSCULES courtes (ex: "655 FCFA. 1 DOLLAR."), casse propre
-        const finalLine = isMostlyUppercase(line) && line.length < 90
-            ? smartSentenceCase(line)
-            : line;
+        const deEmojified = stripSocialEmojis(line);
+        if (!deEmojified) continue;
 
-        formattedLines.push(finalLine);
+        // Ligne déjà en Markdown ## ou >
+        if (deEmojified.startsWith('## ') || deEmojified.startsWith('> ')) {
+            const prefix = deEmojified.slice(0, 3);
+            const rest = fixCommonFrenchTypos(stripEdgeEmojis(deEmojified.slice(3)));
+            if (rest) formattedLines.push(`${prefix}${rest}`);
+            continue;
+        }
+
+        // Ligne numérotée de type "1. MAHAMADOU BONKOUNGOU" -> sous-titre ##
+        if (/^\d+\.\s+[A-ZÀ-Ý]/.test(deEmojified) && deEmojified.length < 95 && !deEmojified.includes('«')) {
+            const cleanHead = fixCommonFrenchTypos(smartHeadingCase(stripEdgeEmojis(deEmojified)));
+            formattedLines.push(`## ${cleanHead}`);
+            continue;
+        }
+
+        // Sous-titre court tout en majuscules (ex: "LE MESSAGE FINAL" ou "POURQUOI L'AFRIQUE TARDE")
+        if (isMostlyUppercase(deEmojified) && deEmojified.length >= 6 && deEmojified.length < 75 && !/[.!?]$/.test(deEmojified)) {
+            formattedLines.push(`## ${fixCommonFrenchTypos(smartSentenceCase(stripEdgeEmojis(deEmojified)))}`);
+            continue;
+        }
+
+        const finalLine = isMostlyUppercase(deEmojified) && deEmojified.length < 95
+            ? fixCommonFrenchTypos(smartSentenceCase(deEmojified))
+            : fixCommonFrenchTypos(deEmojified);
+
+        if (finalLine) formattedLines.push(finalLine);
+    }
+
+    // Supprimer d'éventuelles lignes vides ou titres isolés à la fin
+    while (formattedLines.length > 0 && (!formattedLines[formattedLines.length - 1] || formattedLines[formattedLines.length - 1].startsWith('## '))) {
+        formattedLines.pop();
     }
 
     const content = formattedLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -274,13 +482,13 @@ export function cleanFacebookPost(rawInput) {
     const firstParagraph = formattedLines.find(
         (l) => l && !l.startsWith('## ') && !l.startsWith('- ') && !l.startsWith('> ')
     ) || '';
-    const excerpt = firstParagraph.length > 220
-        ? `${firstParagraph.slice(0, 217).replace(/\s+\S*$/, '')}...`
+    const excerpt = firstParagraph.length > 210
+        ? `${firstParagraph.slice(0, 207).replace(/\s+\S*$/, '')}...`
         : firstParagraph;
 
     // 9. Détection intelligente de la rubrique & du CTA associé
     const lowerAll = `${title} ${content}`.toLowerCase();
-    const category = /(empire|histoire|siècle|mansa moussa|rockefeller|colonial|indépendance|bva|1998|1974)/i.test(lowerAll)
+    const detectedCategory = /(empire|histoire|siècle|mansa moussa|rockefeller|colonial|indépendance|bva|1998|1974|religion|arabie|top\s*10\s+des\s+plus\s+grandes\s+fortunes)/i.test(lowerAll)
         ? 'histoire'
         : 'batisseurs';
 
@@ -296,8 +504,11 @@ export function cleanFacebookPost(rawInput) {
         slug: slugify(title),
         excerpt,
         content,
-        category,
+        category: directives.category || detectedCategory,
+        homePlacement: directives.homePlacement || 'grid',
+        status: directives.status || 'published',
         readTime: estimateReadTime(content),
         ctaPreset,
+        directives,
     };
 }
