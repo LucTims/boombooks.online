@@ -1,7 +1,112 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { resolveArticleCta, usePublishedArticles } from '../lib/articlesStore';
+import { supabase } from '../lib/supabaseClient';
+import { trackMediaClick } from '../hooks/useAnalytics';
 import ArticleCard from '../components/ArticleCard';
+
+const LIKED_STORAGE_KEY = 'bb_liked_articles_v1';
+
+function readLikedSlugs() {
+    try {
+        const raw = localStorage.getItem(LIKED_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function writeLikedSlugs(slugs) {
+    try {
+        localStorage.setItem(LIKED_STORAGE_KEY, JSON.stringify(slugs.slice(-200)));
+    } catch {
+        // ignore quota
+    }
+}
+
+function ArticleLikeBar({ slug, initialCount, onShare, copied }) {
+    const [liked, setLiked] = useState(() => readLikedSlugs().includes(slug));
+    const [countOverride, setCountOverride] = useState(null);
+    const [busy, setBusy] = useState(false);
+
+    const displayCount = countOverride !== null ? countOverride : Number(initialCount || 0);
+
+    const handleToggleLike = async () => {
+        if (busy) return;
+        const nextLiked = !liked;
+        const delta = nextLiked ? 1 : -1;
+        const optimistic = Math.max(0, displayCount + delta);
+
+        setLiked(nextLiked);
+        setCountOverride(optimistic);
+        setBusy(true);
+
+        const stored = readLikedSlugs();
+        const updatedList = nextLiked
+            ? [...new Set([...stored, slug])]
+            : stored.filter((s) => s !== slug);
+        writeLikedSlugs(updatedList);
+
+        if (nextLiked) {
+            trackMediaClick('J’aime article', `/article/${slug}`);
+        }
+
+        try {
+            const { data, error } = await supabase.rpc('toggle_article_like', {
+                p_slug: slug,
+                p_delta: delta,
+            });
+            if (!error && typeof data === 'number') {
+                setCountOverride(data);
+            }
+        } catch {
+            // keep optimistic value
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <div className="bbm-like-bar">
+            <div className="bbm-like-bar-copy">
+                <strong>Cet article vous a plu ?</strong>
+                <span>Cliquez sur le cœur pour soutenir la rédaction BoomBooks.</span>
+            </div>
+            <div className="bbm-like-bar-actions">
+                <button
+                    type="button"
+                    className={`bbm-like-btn ${liked ? 'is-liked' : ''}`}
+                    onClick={handleToggleLike}
+                    aria-pressed={liked}
+                    aria-label={liked ? 'Retirer mon J’aime' : 'Aimer cet article'}
+                >
+                    <svg
+                        className="bbm-like-heart"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill={liked ? 'currentColor' : 'none'}
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                    <span>{liked ? 'Aimé' : 'J’aime'}</span>
+                    {displayCount > 0 && (
+                        <span className="bbm-like-count">{displayCount.toLocaleString('fr-FR')}</span>
+                    )}
+                </button>
+                <button type="button" className="bbm-share-btn" onClick={onShare}>
+                    {copied ? 'Lien copié ✓' : 'Partager'}
+                </button>
+            </div>
+        </div>
+    );
+}
 
 /** Transforme les liens Markdown [Label](https://...) et les URL brutes (https://...) en vrais liens cliquables. */
 function renderRichText(text) {
@@ -257,6 +362,14 @@ export default function ArticlePage() {
                         return <p key={index}>{renderRichText(block.text)}</p>;
                     })}
                 </div>
+
+                <ArticleLikeBar
+                    key={article.slug}
+                    slug={article.slug}
+                    initialCount={article.likesCount}
+                    onShare={handleCopy}
+                    copied={copied}
+                />
 
                 {cta && (
                     <div className="bbm-article-cta-box">

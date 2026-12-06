@@ -147,6 +147,7 @@ export function normalizeDbArticle(row) {
         ctaText: row.cta_text || '',
         ctaButtonLabel: row.cta_button_label || '',
         ctaButtonUrl: row.cta_button_url || '',
+        likesCount: Number(row.likes_count || 0),
         fromDb: true,
     };
 }
@@ -232,7 +233,7 @@ export async function fetchAllPublishedArticles({ force = false } = {}) {
         try {
             const { data, error } = await supabase
                 .from('media_articles')
-                .select('id,slug,category,title,excerpt,content,image_url,image_alt,published_at,created_at,read_time,is_featured,home_placement,status,cta_preset,cta_title,cta_text,cta_button_label,cta_button_url')
+                .select('id,slug,category,title,excerpt,content,image_url,image_alt,published_at,created_at,read_time,is_featured,home_placement,status,cta_preset,cta_title,cta_text,cta_button_label,cta_button_url,likes_count')
                 .eq('status', 'published')
                 .order('published_at', { ascending: false })
                 .limit(100);

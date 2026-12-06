@@ -1699,3 +1699,103 @@
         padding: 36px 0 24px;
     }
 }
+
+/* ========== BOUTON J'AIME (CŒUR) EN FIN D'ARTICLE ========== */
+.bbm-like-bar {
+    margin: 34px 0 8px;
+    padding: 18px 22px;
+    background: #FFFFFF;
+    border: 1px solid var(--bbm-border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.bbm-like-bar-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.bbm-like-bar-copy strong {
+    font-family: var(--bbm-font-serif);
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--bbm-black);
+    line-height: 1.2;
+}
+
+.bbm-like-bar-copy span {
+    font-size: 13.5px;
+    color: var(--bbm-muted);
+}
+
+.bbm-like-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bbm-like-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #D9D9D9;
+    background: #FFFFFF;
+    color: var(--bbm-black);
+    font-family: var(--bbm-font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.bbm-like-btn:hover {
+    border-color: var(--bbm-red);
+    color: var(--bbm-red);
+    background: #FFF5F6;
+}
+
+.bbm-like-btn.is-liked {
+    border-color: var(--bbm-red);
+    background: var(--bbm-red);
+    color: #FFFFFF;
+}
+
+.bbm-like-btn.is-liked:hover {
+    background: #B80322;
+    border-color: #B80322;
+    color: #FFFFFF;
+}
+
+.bbm-like-btn.is-liked .bbm-like-heart {
+    animation: bbmHeartPop 280ms ease;
+}
+
+.bbm-like-count {
+    font-size: 13px;
+    font-weight: 800;
+    padding-left: 6px;
+    border-left: 1px solid currentColor;
+    opacity: 0.92;
+}
+
+@keyframes bbmHeartPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.28); }
+    100% { transform: scale(1); }
+}
+
+@media (max-width: 600px) {
+    .bbm-like-bar {
+        padding: 16px;
+    }
+    .bbm-like-bar-actions {
+        width: 100%;
+    }
+}

@@ -495,8 +495,13 @@ export default function AdminArticles({ initialView = 'list' }) {
                                             </div>
                                             <h3 className="adm-art-row-title">{row.title}</h3>
                                             {viewsBySlug[row.slug] > 0 && (
-                                                <span className="adm-art-badge adm-art-badge--views" style={{ display: 'inline-block', marginBottom: 4 }}>
+                                                <span className="adm-art-badge adm-art-badge--views" style={{ display: 'inline-block', marginBottom: 4, marginRight: 6 }}>
                                                     {viewsBySlug[row.slug]} {viewsBySlug[row.slug] > 1 ? 'lectures' : 'lecture'}
+                                                </span>
+                                            )}
+                                            {Number(row.likes_count || 0) > 0 && (
+                                                <span className="adm-art-badge adm-art-badge--cat" style={{ display: 'inline-block', marginBottom: 4 }}>
+                                                    ♥ {row.likes_count}
                                                 </span>
                                             )}
                                             <div className="adm-art-row-meta">
