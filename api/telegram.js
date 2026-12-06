@@ -133,11 +133,14 @@ async function sendTyping(chatId) {
 
 async function getChatState(supabase, chatId) {
     const key = String(chatId);
-    const { data } = await supabase
+    const { data, error } = await supabase
         .from('telegram_bot_state')
         .select('*')
         .eq('chat_id', key)
         .maybeSingle();
+    if (error) {
+        console.error('[api/telegram] getChatState erreur :', error.message);
+    }
     if (data) return data;
     const fresh = {
         chat_id: key,
@@ -148,15 +151,21 @@ async function getChatState(supabase, chatId) {
         pending_chunks: [],
         last_article_id: null,
     };
-    await supabase.from('telegram_bot_state').upsert(fresh, { onConflict: 'chat_id' });
+    const { error: upErr } = await supabase.from('telegram_bot_state').upsert(fresh, { onConflict: 'chat_id' });
+    if (upErr) {
+        console.error('[api/telegram] upsert state erreur :', upErr.message);
+    }
     return fresh;
 }
 
 async function updateChatState(supabase, chatId, patch) {
     const key = String(chatId);
-    await supabase
+    const { error } = await supabase
         .from('telegram_bot_state')
         .upsert({ chat_id: key, ...patch, updated_at: new Date().toISOString() }, { onConflict: 'chat_id' });
+    if (error) {
+        console.error('[api/telegram] updateChatState erreur :', error.message);
+    }
 }
 
 async function ensureUniqueSlug(supabase, desiredSlug) {
@@ -177,7 +186,6 @@ async function ensureUniqueSlug(supabase, desiredSlug) {
 
 async function downloadAndUploadTelegramPhoto(supabase, photoSizes, nameHint = 'article') {
     if (!Array.isArray(photoSizes) || photoSizes.length === 0) return '';
-    // Prendre la plus haute résolution sous 2 Mo (de la fin vers le début)
     const sorted = [...photoSizes].sort((a, b) => (b.file_size || 0) - (a.file_size || 0));
     const chosen = sorted.find((p) => !p.file_size || p.file_size <= MAX_IMAGE_BYTES) || sorted[sorted.length - 1];
 
@@ -376,7 +384,6 @@ async function handleCallbackQuery(supabase, cb) {
 
     const data = String(cb.data || '');
 
-    // Attacher l'image en attente au dernier article publié
     if (data === 'attach_last') {
         const state = await getChatState(supabase, chatId);
         if (!state.pending_image_url || !state.last_article_id) {
@@ -503,11 +510,12 @@ async function handleIncomingMessage(supabase, message, updateId) {
     if (!chatId) return;
 
     const text = String(message.text || '').trim();
+    const cmd = text.split(/\s+/)[0].replace(/@[a-z0-9_]+$/i, '').toLowerCase();
     const caption = String(message.caption || '').trim();
     const hasPhoto = Array.isArray(message.photo) && message.photo.length > 0;
 
-    // Commande /id autorisée uniquement si TELEGRAM_ADMIN_CHAT_ID n'est pas encore configuré (facilite l'installation initiale)
-    if (text === '/id' || text.startsWith('/id ')) {
+    // Commande /id autorisée si TELEGRAM_ADMIN_CHAT_ID n'est pas encore configuré ou si admin
+    if (cmd === '/id') {
         const allowed = getAllowedAdminChatIds();
         if (allowed.length === 0 || isAuthorizedChat(chatId, fromId)) {
             await sendMessage(
@@ -524,6 +532,12 @@ async function handleIncomingMessage(supabase, message, updateId) {
         return;
     }
 
+    // Commandes d'aide immédiates (ne dépendent pas de Supabase)
+    if (cmd === '/start' || cmd === '/aide' || cmd === '/help') {
+        await sendMessage(chatId, buildHelpHtml());
+        return;
+    }
+
     // Déduplication si Telegram relance le même update_id
     const state = await getChatState(supabase, chatId);
     if (updateId && Number(state.last_update_id) >= Number(updateId)) {
@@ -533,13 +547,7 @@ async function handleIncomingMessage(supabase, message, updateId) {
         await updateChatState(supabase, chatId, { last_update_id: Number(updateId) });
     }
 
-    // Commandes slash
-    if (text === '/start' || text === '/aide' || text === '/help') {
-        await sendMessage(chatId, buildHelpHtml());
-        return;
-    }
-
-    if (text === '/annuler' || text === '/cancel') {
+    if (cmd === '/annuler' || cmd === '/cancel') {
         await updateChatState(supabase, chatId, {
             pending_image_url: '',
             pending_image_at: null,
@@ -550,7 +558,7 @@ async function handleIncomingMessage(supabase, message, updateId) {
         return;
     }
 
-    if (text === '/debut') {
+    if (cmd === '/debut') {
         await updateChatState(supabase, chatId, {
             collecting_chunks: true,
             pending_chunks: [],
@@ -562,7 +570,7 @@ async function handleIncomingMessage(supabase, message, updateId) {
         return;
     }
 
-    if (text === '/publier') {
+    if (cmd === '/publier') {
         const chunks = Array.isArray(state.pending_chunks) ? state.pending_chunks : [];
         if (chunks.length === 0) {
             await sendMessage(chatId, 'Aucun texte en attente. Envoyez d’abord /debut puis votre texte.');
@@ -573,7 +581,7 @@ async function handleIncomingMessage(supabase, message, updateId) {
         return;
     }
 
-    if (text === '/liste') {
+    if (cmd === '/liste') {
         const { data: rows, error } = await supabase
             .from('media_articles')
             .select('title,slug,status,category,home_placement')
@@ -610,13 +618,11 @@ async function handleIncomingMessage(supabase, message, updateId) {
             return;
         }
 
-        // Si une légende longue (>= 35 caractères) accompagne la photo et qu'on n'est pas en mode /debut -> publier directement !
         if (caption.length >= 35 && !state.collecting_chunks && !caption.startsWith('/')) {
             await publishFromRawText(supabase, chatId, state, caption, uploadedUrl);
             return;
         }
 
-        // Sinon on garde l'image en attente (30 min) pour le prochain texte OU pour l'attacher au dernier article
         await updateChatState(supabase, chatId, {
             pending_image_url: uploadedUrl,
             pending_image_at: new Date().toISOString(),
@@ -644,7 +650,6 @@ async function handleIncomingMessage(supabase, message, updateId) {
         return;
     }
 
-    // Si mode /debut actif, on accumule les morceaux
     if (state.collecting_chunks) {
         const existingChunks = Array.isArray(state.pending_chunks) ? state.pending_chunks : [];
         const nextChunks = [...existingChunks, text];
@@ -656,7 +661,6 @@ async function handleIncomingMessage(supabase, message, updateId) {
         return;
     }
 
-    // Sinon publication directe immédiate !
     if (text.length < 25) {
         await sendMessage(
             chatId,
@@ -704,11 +708,26 @@ async function handleSetupWebhook(req, res) {
     });
 
     const info = await tgApi('getWebhookInfo', {});
+
+    let supabaseDbOk = false;
+    let supabaseDbError = null;
+    try {
+        const supabase = getSupabaseAdmin();
+        const { error } = await supabase.from('media_articles').select('id').limit(1);
+        if (error) supabaseDbError = error.message;
+        else supabaseDbOk = true;
+    } catch (err) {
+        supabaseDbError = err?.message || String(err);
+    }
+
     return res.status(200).json({
         ok: true,
         webhook_url: webhookUrl,
         admin_configured: getAllowedAdminChatIds().length > 0,
         ai_configured: Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY),
+        supabase_configured: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
+        supabase_db_ok: supabaseDbOk,
+        ...(supabaseDbError ? { supabase_db_error: supabaseDbError } : {}),
         telegram_info: {
             url: info.url,
             pending_update_count: info.pending_update_count,
@@ -755,14 +774,34 @@ export default async function handler(req, res) {
     }
 
     try {
-        const supabase = getSupabaseAdmin();
         if (update.callback_query) {
+            const supabase = getSupabaseAdmin();
             await handleCallbackQuery(supabase, update.callback_query);
         } else if (update.message) {
-            await handleIncomingMessage(supabase, update.message, update.update_id);
+            const msg = update.message;
+            const rawTxt = String(msg.text || '').trim();
+            const cmd = rawTxt.split(/\s+/)[0].replace(/@[a-z0-9_]+$/i, '').toLowerCase();
+            if (cmd === '/start' || cmd === '/aide' || cmd === '/help' || cmd === '/id') {
+                await handleIncomingMessage(null, msg, update.update_id);
+            } else {
+                const supabase = getSupabaseAdmin();
+                await handleIncomingMessage(supabase, msg, update.update_id);
+            }
         }
     } catch (err) {
         console.error('[api/telegram] Erreur traitement update :', err?.message || err);
+        const chatId = update.message?.chat?.id || update.callback_query?.message?.chat?.id;
+        const fromId = update.message?.from?.id || update.callback_query?.from?.id;
+        if (chatId && isAuthorizedChat(chatId, fromId)) {
+            try {
+                await sendMessage(
+                    chatId,
+                    `<b>Erreur de configuration serveur :</b>\n${escapeHtml(err?.message || String(err))}`
+                );
+            } catch {
+                // ignore secondary error
+            }
+        }
     }
 
     // Toujours répondre 200 à Telegram pour éviter des boucles infinies de relance
