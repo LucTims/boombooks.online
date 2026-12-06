@@ -224,7 +224,7 @@ for (const page of PAGES) {
   );
   out = out.replace(
     /<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script|<\/body>))/,
-    `<div id="root">${page.html}\n    </div>`
+    `<div id="root">${page.html.replace('<main ', '<main class="bbm-ssr-fallback" ')}\n    </div>`
   );
 
   fs.writeFileSync(path.join(OUT_DIR, `${page.slug}.html`), out, 'utf8');

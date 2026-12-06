@@ -82,7 +82,7 @@ function buildFallbackArticleHtml(article, pageUrl, imageUrl, categoryLabel) {
     const bodyHtml = renderArticleBodyHtml(article.content);
 
     return `
-      <main style="max-width:760px;margin:0 auto;padding:40px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111111;line-height:1.7;">
+      <main class="bbm-ssr-fallback" style="max-width:760px;margin:0 auto;padding:40px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111111;line-height:1.7;">
         <header style="margin-bottom:24px;">
           <a href="/" style="font-family:'EB Garamond',Georgia,serif;font-size:30px;font-weight:700;color:#1877F2;text-decoration:none;">BoomBooks</a>
           <nav aria-label="Fil d'Ariane" style="margin-top:10px;font-size:13px;color:#5A5A5A;">
@@ -237,8 +237,8 @@ export default async function handler(req, res) {
 
         const semanticBody = buildFallbackArticleHtml(article, pageUrl, imageUrl, categoryLabel);
         html = html.replace(
-            /<div id="root">[\s\S]*?<\/div>\s*<script type="module"/,
-            `<div id="root">${semanticBody}</div>\n    <script type="module"`
+            /<div id="root">[\s\S]*?<\/div>(?=\s*(?:<script|<\/body>))/,
+            `<div id="root">${semanticBody}\n    </div>`
         );
 
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
