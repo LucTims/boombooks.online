@@ -204,9 +204,11 @@ function writeStoredArticles(items) {
 }
 
 let cachedArticles = readStoredArticles();
-let cacheTimestamp = cachedArticles ? Date.now() - 45_000 : 0; // permet un rafraîchissement discret en arrière-plan
+// Toujours rafraîchir immédiatement depuis Supabase au chargement de la page (stale-while-revalidate),
+// tout en affichant le cache instantanément à 0 ms pour ne pas ralentir l'affichage.
+let cacheTimestamp = 0;
 let inflightPromise = null;
-const CACHE_TTL_MS = 60_000;
+const CACHE_TTL_MS = 10_000;
 const listeners = new Set();
 
 export function invalidateArticlesCache() {

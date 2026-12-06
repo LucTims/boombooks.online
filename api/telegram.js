@@ -101,14 +101,36 @@ async function sendMessage(chatId, htmlText, extra = {}) {
 }
 
 async function editMessageText(chatId, messageId, htmlText, extra = {}) {
-    return tgApi('editMessageText', {
-        chat_id: chatId,
-        message_id: messageId,
-        text: htmlText,
-        parse_mode: 'HTML',
-        disable_web_page_preview: false,
-        ...extra,
-    });
+    try {
+        return await tgApi('editMessageText', {
+            chat_id: chatId,
+            message_id: messageId,
+            text: htmlText,
+            parse_mode: 'HTML',
+            disable_web_page_preview: false,
+            ...extra,
+        });
+    } catch (err) {
+        if (/message is not modified/i.test(String(err?.message || ''))) {
+            return null;
+        }
+        throw err;
+    }
+}
+
+async function editMessageReplyMarkup(chatId, messageId, replyMarkup) {
+    try {
+        return await tgApi('editMessageReplyMarkup', {
+            chat_id: chatId,
+            message_id: messageId,
+            reply_markup: replyMarkup,
+        });
+    } catch (err) {
+        if (/message is not modified/i.test(String(err?.message || ''))) {
+            return null;
+        }
+        throw err;
+    }
 }
 
 async function answerCallback(callbackQueryId, text, showAlert = false) {
@@ -463,17 +485,13 @@ async function handleCallbackQuery(supabase, cb) {
     if (action === 'delask' && parts.length === 2) {
         const articleId = parts[1];
         await answerCallback(cb.id, 'Confirmez la suppression');
-        await tgApi('editMessageReplyMarkup', {
-            chat_id: chatId,
-            message_id: messageId,
-            reply_markup: {
-                inline_keyboard: [
-                    [
-                        { text: 'Confirmer la suppression définitive', callback_data: `delok:${articleId}` },
-                        { text: 'Annuler', callback_data: `delno:${articleId}` },
-                    ],
+        await editMessageReplyMarkup(chatId, messageId, {
+            inline_keyboard: [
+                [
+                    { text: 'Confirmer la suppression définitive', callback_data: `delok:${articleId}` },
+                    { text: 'Annuler', callback_data: `delno:${articleId}` },
                 ],
-            },
+            ],
         });
         return;
     }
@@ -483,11 +501,7 @@ async function handleCallbackQuery(supabase, cb) {
         const { data: article } = await supabase.from('media_articles').select('*').eq('id', articleId).maybeSingle();
         await answerCallback(cb.id, 'Suppression annulée.');
         if (article) {
-            await tgApi('editMessageReplyMarkup', {
-                chat_id: chatId,
-                message_id: messageId,
-                reply_markup: buildArticleKeyboard(article),
-            });
+            await editMessageReplyMarkup(chatId, messageId, buildArticleKeyboard(article));
         }
         return;
     }
@@ -621,6 +635,35 @@ async function handleIncomingMessage(supabase, message, updateId) {
         if (caption.length >= 35 && !state.collecting_chunks && !caption.startsWith('/')) {
             await publishFromRawText(supabase, chatId, state, caption, uploadedUrl);
             return;
+        }
+
+        // Si le texte vient d'être transféré juste avant la photo (moins de 90 s) et que le dernier article n'a pas encore d'image,
+        // on attache automatiquement cette photo sans demander de clic supplémentaire !
+        if (!state.collecting_chunks && state.last_article_id) {
+            const { data: recentArt } = await supabase
+                .from('media_articles')
+                .select('*')
+                .eq('id', state.last_article_id)
+                .maybeSingle();
+            if (recentArt && !recentArt.image_url) {
+                const ageSec = (Date.now() - new Date(recentArt.created_at || recentArt.published_at).getTime()) / 1000;
+                if (ageSec >= 0 && ageSec <= 90) {
+                    const { data: updated, error: updErr } = await supabase
+                        .from('media_articles')
+                        .update({ image_url: uploadedUrl, updated_at: new Date().toISOString() })
+                        .eq('id', recentArt.id)
+                        .select('*')
+                        .single();
+                    if (!updErr && updated) {
+                        await sendMessage(
+                            chatId,
+                            `<b>Image de couverture attachée automatiquement !</b>\n\n${buildArticleCardHtml(updated)}`,
+                            { reply_markup: buildArticleKeyboard(updated) }
+                        );
+                        return;
+                    }
+                }
+            }
         }
 
         await updateChatState(supabase, chatId, {
