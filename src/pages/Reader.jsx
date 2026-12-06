@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../lib/AuthContext';
+import { DOWNLOAD_API_BASE, downloadBookFile } from '../lib/downloadBook';
 import './Reader.css';
 
 const THEMES = [
@@ -60,8 +61,24 @@ export default function Reader() {
             let downloadUrl = null;
             let title = 'Livre';
 
-            // Try Edge Function first
+            // Try Cloudflare R2 download API first (identique à boombooks.shop)
             try {
+                const apiRes = await fetch(`${DOWNLOAD_API_BASE}?bookId=${encodeURIComponent(bookId)}&action=read`, {
+                    headers: { Authorization: `Bearer ${session.access_token}` },
+                });
+                if (apiRes.ok) {
+                    const apiData = await apiRes.json();
+                    if (apiData?.download_url) {
+                        downloadUrl = apiData.download_url;
+                        title = apiData.title || 'Livre';
+                    }
+                }
+            } catch (r2Err) {
+                console.warn('[Reader] R2 API failed, trying Edge Function fallback:', r2Err.message);
+            }
+
+            // Try Edge Function fallback if needed
+            if (!downloadUrl) try {
                 const { data, error: fnErr } = await supabase.functions.invoke('get-download-url', {
                     body: { book_id: bookId, for_reading: true },
                 });
@@ -230,6 +247,15 @@ export default function Reader() {
                 </div>
 
                 <div className="reader-topbar-actions">
+                    {/* Téléchargement direct du livre (identique à boombooks.shop) */}
+                    <button
+                        className="reader-action-btn"
+                        onClick={() => downloadBookFile(bookId, bookTitle)}
+                        title="Télécharger sur mon appareil"
+                    >
+                        <span className="material-symbols-outlined">download</span>
+                    </button>
+
                     {/* Theme toggle */}
                     <div style={{ position: 'relative' }} ref={themePanelRef}>
                         <button

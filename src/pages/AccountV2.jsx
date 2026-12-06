@@ -5,6 +5,7 @@ import { getBookGradient } from '../components/BookCard';
 import { supabase } from '../lib/supabaseClient';
 import { SHOP_ORIGIN, STAGE_LABELS, detectCountryCode, getRecommendation, syncPendingPggiTest } from '../lib/pggiTest';
 import { HERO_CONTENT, whatsappLink } from '../lib/landingContent';
+import { downloadBookFile } from '../lib/downloadBook';
 import PggiWordRotator from '../components/PggiWordRotator';
 import './MyBooks.css';
 import './AccountV2.css';
@@ -257,9 +258,20 @@ function formatMemberName(raw) {
  * Owned book card inside the horizontal "Mes livres" shelf: sharp cover, title/author, Lire & Download buttons (no price).
  */
 function OwnedShelfCard({ book, subPlan, isDemo, onOpenRead }) {
+    const [downloading, setDownloading] = useState(false);
     const canOffline = Boolean(book.owned || !book.is_subscription || subPlan === 'batisseur' || subPlan === 'discipline');
     const readUrl = `/read/${book.id}`;
     const gradient = getBookGradient(book.id);
+
+    const handleDownload = async () => {
+        if (downloading) return;
+        setDownloading(true);
+        try {
+            await downloadBookFile(book.id, book.title);
+        } finally {
+            setDownloading(false);
+        }
+    };
 
     const coverContent = book.cover_url ? (
         <img src={book.cover_url} alt={book.title} loading="lazy" />
@@ -298,17 +310,17 @@ function OwnedShelfCard({ book, subPlan, isDemo, onOpenRead }) {
                         Lire
                     </Link>
                 )}
-                {canOffline && (
-                    <a
-                        href={`https://breadapp.shop/read/${book.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                {canOffline && !isDemo && (
+                    <button
+                        type="button"
+                        onClick={handleDownload}
+                        disabled={downloading}
                         className="acc2-owned-dl"
-                        title="Télécharger / Lire hors ligne"
+                        title={downloading ? 'Téléchargement en cours...' : 'Télécharger sur mon appareil'}
                         aria-label={`Télécharger ${book.title}`}
                     >
                         <AccIcon name="download" size={16} />
-                    </a>
+                    </button>
                 )}
             </div>
         </article>
@@ -317,10 +329,21 @@ function OwnedShelfCard({ book, subPlan, isDemo, onOpenRead }) {
 
 /** Grille « Ma Bibliothèque » fidèle au rendu original (bords carrés, badge catégorie, Lire + Hors ligne). */
 function LibraryGridCard({ book, subPlan, isDemo, onOpenRead }) {
+    const [downloading, setDownloading] = useState(false);
     const gradient = getBookGradient(book.id);
     const catName = book.categories?.name;
     const canDownload = Boolean(book.owned || !book.is_subscription || subPlan === 'batisseur' || subPlan === 'discipline');
     const readUrl = `/read/${book.id}`;
+
+    const handleDownload = async () => {
+        if (downloading) return;
+        setDownloading(true);
+        try {
+            await downloadBookFile(book.id, book.title);
+        } finally {
+            setDownloading(false);
+        }
+    };
 
     const coverContent = (
         <>
@@ -371,17 +394,18 @@ function LibraryGridCard({ book, subPlan, isDemo, onOpenRead }) {
                         Lire
                     </Link>
                 )}
-                {canDownload && (
-                    <a
-                        href={`https://breadapp.shop/read/${book.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                {canDownload && !isDemo && (
+                    <button
+                        type="button"
+                        onClick={handleDownload}
+                        disabled={downloading}
                         className="lb-btn lb-btn-offline"
-                        title="Lire hors ligne sur BoomRead"
+                        title={downloading ? 'Téléchargement en cours...' : 'Télécharger sur mon téléphone'}
                         aria-label={`Télécharger ${book.title}`}
                     >
                         <AccIcon name="download" size={15} />
-                    </a>
+                        {downloading ? 'En cours...' : 'Télécharger'}
+                    </button>
                 )}
             </div>
         </div>
@@ -390,10 +414,21 @@ function LibraryGridCard({ book, subPlan, isDemo, onOpenRead }) {
 
 /** Vue liste « Ma Bibliothèque » fidèle au rendu original. */
 function LibraryListItem({ book, subPlan, isDemo, onOpenRead }) {
+    const [downloading, setDownloading] = useState(false);
     const gradient = getBookGradient(book.id);
     const catName = book.categories?.name;
     const canDownload = Boolean(book.owned || !book.is_subscription || subPlan === 'batisseur' || subPlan === 'discipline');
     const readUrl = `/read/${book.id}`;
+
+    const handleDownload = async () => {
+        if (downloading) return;
+        setDownloading(true);
+        try {
+            await downloadBookFile(book.id, book.title);
+        } finally {
+            setDownloading(false);
+        }
+    };
 
     return (
         <div className="lb-list-item">
@@ -436,17 +471,18 @@ function LibraryListItem({ book, subPlan, isDemo, onOpenRead }) {
                         Lire
                     </Link>
                 )}
-                {canDownload && (
-                    <a
-                        href={`https://breadapp.shop/read/${book.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                {canDownload && !isDemo && (
+                    <button
+                        type="button"
+                        onClick={handleDownload}
+                        disabled={downloading}
                         className="lb-btn lb-btn-offline"
-                        title="Lire hors ligne sur BoomRead"
+                        title={downloading ? 'Téléchargement en cours...' : 'Télécharger sur mon téléphone'}
                         aria-label={`Télécharger ${book.title}`}
                     >
                         <AccIcon name="download" size={15} />
-                    </a>
+                        {downloading ? 'En cours...' : 'Télécharger'}
+                    </button>
                 )}
             </div>
         </div>
@@ -556,6 +592,7 @@ export default function AccountV2({ previewMode = false }) {
     const [isSavingPwd, setIsSavingPwd] = useState(false);
     const [uploadingAvatar, setUploadingAvatar] = useState(false);
     const [uploadingCover, setUploadingCover] = useState(false);
+    const [downloadingResume, setDownloadingResume] = useState(false);
 
     useEffect(() => {
         document.title = 'Mon compte · BoomBooks';
@@ -1161,16 +1198,24 @@ export default function AccountV2({ previewMode = false }) {
                                     >
                                         Reprendre la lecture
                                     </Link>
-                                    {(resumeBook.owned || !resumeBook.is_subscription || effectivePlan === 'batisseur' || effectivePlan === 'discipline') && (
-                                        <a
-                                            href={`https://breadapp.shop/read/${resumeBook.id}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
+                                    {(resumeBook.owned || !resumeBook.is_subscription || effectivePlan === 'batisseur' || effectivePlan === 'discipline') && !isDemo && (
+                                        <button
+                                            type="button"
+                                            disabled={downloadingResume}
+                                            onClick={async () => {
+                                                if (downloadingResume) return;
+                                                setDownloadingResume(true);
+                                                try {
+                                                    await downloadBookFile(resumeBook.id, resumeBook.title);
+                                                } finally {
+                                                    setDownloadingResume(false);
+                                                }
+                                            }}
                                             className="acc2-reading-action acc2-reading-action--offline"
                                         >
                                             <AccIcon name="download" size={15} />
-                                            Lire hors ligne
-                                        </a>
+                                            {downloadingResume ? 'Téléchargement...' : 'Télécharger'}
+                                        </button>
                                     )}
                                 </div>
                             </>
