@@ -999,6 +999,10 @@ export default function AccountV2({ previewMode = false }) {
                                 <AccIcon name="menu_book" size={19} />
                                 Publier un article
                             </Link>
+                            <Link to="/admin/stats" className="acc2-drawer-btn" style={{ color: '#1877F2', fontWeight: 700 }} onClick={() => setDrawerOpen(false)}>
+                                <AccIcon name="monitoring" size={19} />
+                                Visites & Clics
+                            </Link>
                             <Link to="/admin" className="acc2-drawer-btn" style={{ color: '#0284c7', fontWeight: 700 }} onClick={() => setDrawerOpen(false)}>
                                 <AccIcon name="admin_panel_settings" size={19} />
                                 Administration PGGI

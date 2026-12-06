@@ -295,6 +295,10 @@ export default function AdminPggi() {
                             <span className="material-symbols-outlined" style={{ fontSize: 16 }}>edit_note</span>
                             Publier un article
                         </Link>
+                        <Link to="/admin/stats" className="admin-btn admin-btn-outline">
+                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>monitoring</span>
+                            Visites & Clics
+                        </Link>
                         <span className="admin-badge-user">
                             <span className="material-symbols-outlined" style={{ fontSize: 16, color: '#0284c7' }}>verified_user</span>
                             {user?.email || 'Admin'}

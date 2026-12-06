@@ -269,7 +269,8 @@ export default function App() {
 
                             <Route path="/admin" element={<AdminGuard><AdminPggi /></AdminGuard>} />
                             <Route path="/admin/pggi" element={<AdminGuard><AdminPggi /></AdminGuard>} />
-                            <Route path="/admin/articles" element={<AdminGuard><AdminArticles /></AdminGuard>} />
+                            <Route path="/admin/articles" element={<AdminGuard><AdminArticles key="articles" initialView="list" /></AdminGuard>} />
+                            <Route path="/admin/stats" element={<AdminGuard><AdminArticles key="stats" initialView="stats" /></AdminGuard>} />
 
                             <Route path="/login" element={<Login />} />
                             <Route path="/register" element={<Register />} />

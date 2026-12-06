@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabaseClient';
 import { cleanFacebookPost, estimateReadTime, slugify } from '../lib/facebookPostCleaner';
 import { compressImageToWebP, formatBytes } from '../lib/imageCompress';
 import { CTA_PRESETS, formatFrenchDate, invalidateArticlesCache } from '../lib/articlesStore';
+import AdminStatsPanel from '../components/AdminStatsPanel';
 import './AdminArticles.css';
 
 const PLACEMENT_OPTIONS = [
@@ -49,8 +50,9 @@ const EMPTY_FORM = {
     cta_button_url: '',
 };
 
-export default function AdminArticles() {
-    const [view, setView] = useState('list'); // 'list' | 'editor'
+export default function AdminArticles({ initialView = 'list' }) {
+    const [view, setView] = useState(initialView); // 'list' | 'editor' | 'stats'
+    const [viewsBySlug, setViewsBySlug] = useState({});
     const [articles, setArticles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -62,7 +64,29 @@ export default function AdminArticles() {
     const [feedback, setFeedback] = useState(null); // { type: 'success'|'error', text, slug? }
 
     useEffect(() => {
-        document.title = 'Publier un article · Admin BoomBooks';
+        document.title =
+            view === 'stats'
+                ? 'Visites & Clics · Admin BoomBooks'
+                : 'Publier un article · Admin BoomBooks';
+    }, [view]);
+
+    useEffect(() => {
+        let active = true;
+        supabase
+            .from('media_metric_counts')
+            .select('metric_key,count')
+            .eq('metric_type', 'article')
+            .limit(4000)
+            .then(({ data }) => {
+                if (!active || !Array.isArray(data)) return;
+                const totals = {};
+                for (const r of data) {
+                    totals[r.metric_key] = (totals[r.metric_key] || 0) + Number(r.count || 0);
+                }
+                setViewsBySlug(totals);
+            })
+            .catch(() => {});
+        return () => { active = false; };
     }, []);
 
     const fetchArticlesFromDb = useCallback(async () => {
@@ -359,8 +383,11 @@ export default function AdminArticles() {
                             BoomBooks
                         </Link>
                         <nav className="adm-art-nav" aria-label="Navigation administration">
-                            <Link to="/admin/articles" className="adm-art-nav-link is-active">
+                            <Link to="/admin/articles" className={`adm-art-nav-link ${view !== 'stats' ? 'is-active' : ''}`} onClick={() => setView('list')}>
                                 Articles
+                            </Link>
+                            <Link to="/admin/stats" className={`adm-art-nav-link ${view === 'stats' ? 'is-active' : ''}`} onClick={() => setView('stats')}>
+                                Visites & Clics
                             </Link>
                             <Link to="/admin" className="adm-art-nav-link">
                                 Leads PGGI
@@ -372,7 +399,7 @@ export default function AdminArticles() {
                         <Link to="/" className="adm-art-btn adm-art-btn--ghost">
                             Voir le site
                         </Link>
-                        {view === 'list' && (
+                        {view !== 'editor' && (
                             <button type="button" className="adm-art-btn adm-art-btn--blue" onClick={openNewEditor}>
                                 + Nouvel article
                             </button>
@@ -393,7 +420,9 @@ export default function AdminArticles() {
                     </div>
                 )}
 
-                {view === 'list' ? (
+                {view === 'stats' ? (
+                    <AdminStatsPanel articles={articles} />
+                ) : view === 'list' ? (
                     <>
                         <div className="adm-art-top-row">
                             <div>
@@ -465,6 +494,11 @@ export default function AdminArticles() {
                                                 )}
                                             </div>
                                             <h3 className="adm-art-row-title">{row.title}</h3>
+                                            {viewsBySlug[row.slug] > 0 && (
+                                                <span className="adm-art-badge adm-art-badge--views" style={{ display: 'inline-block', marginBottom: 4 }}>
+                                                    {viewsBySlug[row.slug]} {viewsBySlug[row.slug] > 1 ? 'lectures' : 'lecture'}
+                                                </span>
+                                            )}
                                             <div className="adm-art-row-meta">
                                                 {formatFrenchDate(row.published_at || row.created_at)} · {row.read_time} · /article/{row.slug}
                                             </div>

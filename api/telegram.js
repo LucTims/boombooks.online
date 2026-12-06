@@ -317,6 +317,7 @@ function buildHelpHtml() {
         '/publier : réviser et publier le post commencé avec /debut',
         '/annuler : vider la photo ou le brouillon en attente',
         '/liste : voir les 5 derniers articles du site',
+        '/stats : voir les visites et clics (aujourd’hui & 7 jours)',
         '/id : afficher votre identifiant Telegram',
     ].join('\n');
 }
@@ -595,6 +596,77 @@ async function handleIncomingMessage(supabase, message, updateId) {
         return;
     }
 
+    if (cmd === '/stats') {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const d7 = new Date();
+        d7.setUTCDate(d7.getUTCDate() - 6);
+        const cutoff7 = d7.toISOString().slice(0, 10);
+
+        const [{ data: daily }, { data: clicks }] = await Promise.all([
+            supabase
+                .from('media_daily_stats')
+                .select('day,page_views,unique_visitors,article_views,total_clicks')
+                .gte('day', cutoff7)
+                .order('day', { ascending: false }),
+            supabase
+                .from('media_metric_counts')
+                .select('metric_key,count')
+                .eq('metric_type', 'click')
+                .gte('day', cutoff7)
+                .limit(500),
+        ]);
+
+        const rows = Array.isArray(daily) ? daily : [];
+        const today = rows.find((r) => r.day === todayIso) || {
+            page_views: 0,
+            unique_visitors: 0,
+            article_views: 0,
+            total_clicks: 0,
+        };
+        const sum7 = rows.reduce(
+            (a, r) => ({
+                views: a.views + Number(r.page_views || 0),
+                uniq: a.uniq + Number(r.unique_visitors || 0),
+                art: a.art + Number(r.article_views || 0),
+                clk: a.clk + Number(r.total_clicks || 0),
+            }),
+            { views: 0, uniq: 0, art: 0, clk: 0 }
+        );
+
+        const clickMap = new Map();
+        for (const c of clicks || []) {
+            clickMap.set(c.metric_key, (clickMap.get(c.metric_key) || 0) + Number(c.count || 0));
+        }
+        const topClicks = [...clickMap.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5);
+
+        const lines = [
+            '<b>Statistiques BoomBooks.online</b>',
+            '',
+            '<b>Aujourd’hui :</b>',
+            `- Visites : <b>${today.page_views}</b> (${today.unique_visitors} visiteurs uniques)`,
+            `- Articles lus : <b>${today.article_views}</b>`,
+            `- Clics : <b>${today.total_clicks}</b>`,
+            '',
+            '<b>7 derniers jours :</b>',
+            `- Visites : <b>${sum7.views}</b> (${sum7.uniq} visiteurs uniques)`,
+            `- Articles lus : <b>${sum7.art}</b>`,
+            `- Clics : <b>${sum7.clk}</b>`,
+        ];
+
+        if (topClicks.length > 0) {
+            lines.push('', '<b>Top clics (7 jours) :</b>');
+            for (const [label, cnt] of topClicks) {
+                lines.push(`- ${escapeHtml(label)} : <b>${cnt}</b>`);
+            }
+        }
+
+        lines.push('', `Tableau détaillé : ${BASE_URL}/admin/stats`);
+        await sendMessage(chatId, lines.join('\n'), { disable_web_page_preview: true });
+        return;
+    }
+
     if (cmd === '/liste') {
         const { data: rows, error } = await supabase
             .from('media_articles')
@@ -746,6 +818,7 @@ async function handleSetupWebhook(req, res) {
             { command: 'publier', description: 'Réviser et publier le post commencé avec /debut' },
             { command: 'annuler', description: 'Annuler la photo ou le brouillon en attente' },
             { command: 'liste', description: 'Voir les 5 derniers articles publiés' },
+            { command: 'stats', description: 'Voir les visites et clics du site' },
             { command: 'id', description: 'Afficher mon Chat ID Telegram' },
         ],
     });
