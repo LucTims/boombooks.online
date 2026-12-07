@@ -334,13 +334,14 @@ export function extractTelegramDirectives(rawInput) {
     let text = String(rawInput || '');
 
     // Vérifier uniquement la première ligne ou les hashtags en début de message
-    text = text.replace(/^\s*((?:#(?:une|hero|droite|side|grille|grid|histoire|batisseurs|bâtisseurs|brouillon|draft)\b\s*)+)/i, (_, tagBlock) => {
+    text = text.replace(/^\s*((?:#(?:une|hero|droite|side|grille|grid|histoire|batisseurs|bâtisseurs|livres|livre|brouillon|draft)\b\s*)+)/i, (_, tagBlock) => {
         const tags = tagBlock.toLowerCase().match(/#[a-zà-ÿ]+/gi) || [];
         for (const tag of tags) {
             if (tag === '#une' || tag === '#hero') directives.homePlacement = 'hero';
             else if (tag === '#droite' || tag === '#side') directives.homePlacement = 'side';
             else if (tag === '#grille' || tag === '#grid') directives.homePlacement = 'grid';
             else if (tag === '#histoire') directives.category = 'histoire';
+            else if (tag === '#livres' || tag === '#livre') directives.category = 'livres';
             else if (tag === '#batisseurs' || tag === '#bâtisseurs') directives.category = 'batisseurs';
             else if (tag === '#brouillon' || tag === '#draft') directives.status = 'draft';
         }
@@ -488,9 +489,12 @@ export function cleanFacebookPost(rawInput) {
 
     // 9. Détection intelligente de la rubrique & du CTA associé
     const lowerAll = `${title} ${content}`.toLowerCase();
-    const detectedCategory = /(empire|histoire|siècle|mansa moussa|rockefeller|colonial|indépendance|bva|1998|1974|religion|arabie|top\s*10\s+des\s+plus\s+grandes\s+fortunes)/i.test(lowerAll)
-        ? 'histoire'
-        : 'batisseurs';
+    const isBookSummary = /(résumé du livre|resume du livre|dans ce livre|ce livre nous apprend|l['’]effet cumul[ée]|kybalion|48 lois du pouvoir|père riche|pere riche|réfléchissez et devenez riche|homme le plus riche de babylone|atomic habits|pouvoir des habitudes|darren hardy|robert greene|napoleon hill|robert kiyosaki)/i.test(lowerAll);
+    const detectedCategory = isBookSummary
+        ? 'livres'
+        : /(empire|histoire|siècle|mansa moussa|rockefeller|colonial|indépendance|bva|1998|1974|religion|arabie|top\s*10\s+des\s+plus\s+grandes\s+fortunes)/i.test(lowerAll)
+            ? 'histoire'
+            : 'batisseurs';
 
     let ctaPreset = 'pggi';
     if (/libert[ée] financi[èe]re|655\s*fcfa/i.test(lowerAll)) {

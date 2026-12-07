@@ -303,7 +303,7 @@ export default function AdminArticles({ initialView = 'list' }) {
                 slug: finalSlug,
                 excerpt: finalExcerpt,
                 content: cleanContent,
-                category: form.category === 'histoire' ? 'histoire' : 'batisseurs',
+                category: ['batisseurs', 'histoire', 'livres'].includes(form.category) ? form.category : 'batisseurs',
                 image_url: form.image_url.trim(),
                 image_alt: form.image_alt.trim() || cleanTitle,
                 read_time: finalReadTime,
@@ -466,7 +466,7 @@ export default function AdminArticles({ initialView = 'list' }) {
                                         <div className="adm-art-row-info">
                                             <div className="adm-art-badges">
                                                 <span className="adm-art-badge adm-art-badge--cat">
-                                                    {row.category === 'histoire' ? 'Histoire' : 'Bâtisseurs'}
+                                                    {row.category === 'livres' ? 'Livres' : row.category === 'histoire' ? 'Histoire' : 'Bâtisseurs'}
                                                 </span>
                                                 <span
                                                     className={`adm-art-badge ${
@@ -689,6 +689,7 @@ export default function AdminArticles({ initialView = 'list' }) {
                                     >
                                         <option value="batisseurs">Bâtisseurs</option>
                                         <option value="histoire">Histoire</option>
+                                        <option value="livres">Livres (Résumés)</option>
                                     </select>
                                 </div>
 

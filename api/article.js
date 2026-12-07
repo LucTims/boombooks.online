@@ -3,6 +3,7 @@ const BASE_URL = 'https://www.boombooks.online';
 const CATEGORY_LABELS = {
     batisseurs: 'Bâtisseurs',
     histoire: 'Histoire',
+    livres: 'Livres',
 };
 
 function escapeHtml(str) {

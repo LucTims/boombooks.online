@@ -34,7 +34,23 @@ const PAGES = [
         <h1 style="font-family:'EB Garamond',Georgia,serif;font-size:38px;line-height:1.15;margin:0 0 14px;">Histoire</h1>
         <p style="color:#5A5A5A;margin:0 0 20px;">Empires économiques africains, genèse de la BRVM, parcours de pionniers industriels et enseignements concrets tirés de l’histoire économique.</p>
         <nav aria-label="Rubriques BoomBooks" style="margin-top:24px;font-size:14px;">
-          <a href="/">Accueil</a> · <a href="/batisseurs">Bâtisseurs</a> · <a href="/boutique">Boutique</a> · <a href="/plateformes">Plateformes</a> · <a href="/methode-pggi">Test PGGI</a>
+          <a href="/">Accueil</a> · <a href="/batisseurs">Bâtisseurs</a> · <a href="/livres">Livres</a> · <a href="/boutique">Boutique</a> · <a href="/plateformes">Plateformes</a> · <a href="/methode-pggi">Test PGGI</a>
+        </nav>
+      </main>`,
+  },
+  {
+    slug: 'livres',
+    title: 'Livres & Résumés · BoomBooks',
+    desc: 'Résumés et leçons essentielles des livres incontournables sur la finance personnelle, la discipline et la réussite selon BoomBooks.',
+    html: `
+      <main style="max-width:760px;margin:0 auto;padding:48px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111111;line-height:1.65;">
+        <header style="margin-bottom:28px;">
+          <a href="/" style="font-family:'EB Garamond',Georgia,serif;font-size:32px;font-weight:700;color:#1877F2;text-decoration:none;">BoomBooks</a>
+        </header>
+        <h1 style="font-family:'EB Garamond',Georgia,serif;font-size:38px;line-height:1.15;margin:0 0 14px;">Livres &amp; Résumés</h1>
+        <p style="color:#5A5A5A;margin:0 0 20px;">Résumés clairs et leçons pratiques tirés des meilleurs livres sur l’argent, la discipline, l’entrepreneuriat et la psychologie de la réussite.</p>
+        <nav aria-label="Rubriques BoomBooks" style="margin-top:24px;font-size:14px;">
+          <a href="/">Accueil</a> · <a href="/batisseurs">Bâtisseurs</a> · <a href="/histoire">Histoire</a> · <a href="/boutique">Boutique</a> · <a href="/plateformes">Plateformes</a> · <a href="/methode-pggi">Test PGGI</a>
         </nav>
       </main>`,
   },

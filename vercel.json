@@ -18,6 +18,7 @@
     { "source": "/article/:slug", "destination": "/api/article?slug=:slug" },
     { "source": "/batisseurs", "destination": "/_pages/batisseurs.html" },
     { "source": "/histoire", "destination": "/_pages/histoire.html" },
+    { "source": "/livres", "destination": "/_pages/livres.html" },
     { "source": "/boutique", "destination": "/_pages/boutique.html" },
     { "source": "/plateformes", "destination": "/_pages/plateformes.html" },
     { "source": "/methode-pggi", "destination": "/_pages/methode-pggi.html" },

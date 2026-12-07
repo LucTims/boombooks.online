@@ -62,6 +62,7 @@ function getPageFriendlyLabel(path) {
     if (path === '/') return 'Accueil';
     if (path === '/batisseurs') return 'Bâtisseurs';
     if (path === '/histoire') return 'Histoire';
+    if (path === '/livres') return 'Livres';
     if (path === '/boutique') return 'Boutique';
     if (path === '/plateformes') return 'Plateformes';
     if (path === '/methode-pggi') return 'Présentation Méthode PGGI';

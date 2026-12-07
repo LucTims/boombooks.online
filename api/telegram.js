@@ -23,6 +23,7 @@ const PLACEMENT_LABELS = {
 const CATEGORY_LABELS = {
     batisseurs: 'Bâtisseurs',
     histoire: 'Histoire',
+    livres: 'Livres',
 };
 
 function getTelegramBotToken() {
@@ -276,8 +277,6 @@ function buildArticleKeyboard(article) {
     const id = article.id;
     const nextStatus = article.status === 'published' ? 'draft' : 'published';
     const statusBtnLabel = article.status === 'published' ? 'Passer en brouillon' : 'Publier en ligne';
-    const nextCat = article.category === 'histoire' ? 'batisseurs' : 'histoire';
-    const catBtnLabel = nextCat === 'histoire' ? 'Mettre en Histoire' : 'Mettre en Bâtisseurs';
 
     return {
         inline_keyboard: [
@@ -287,10 +286,12 @@ function buildArticleKeyboard(article) {
                 { text: article.home_placement === 'grid' ? '✓ Grille' : 'Grille', callback_data: `pl:grid:${id}` },
             ],
             [
-                { text: catBtnLabel, callback_data: `cat:${nextCat}:${id}` },
-                { text: statusBtnLabel, callback_data: `st:${nextStatus}:${id}` },
+                { text: article.category === 'batisseurs' ? '✓ Bâtisseurs' : 'Bâtisseurs', callback_data: `cat:batisseurs:${id}` },
+                { text: article.category === 'histoire' ? '✓ Histoire' : 'Histoire', callback_data: `cat:histoire:${id}` },
+                { text: article.category === 'livres' ? '✓ Livres' : 'Livres', callback_data: `cat:livres:${id}` },
             ],
             [
+                { text: statusBtnLabel, callback_data: `st:${nextStatus}:${id}` },
                 { text: 'Ouvrir l’article', url: `${BASE_URL}/article/${encodeURIComponent(article.slug)}` },
                 { text: 'Supprimer', callback_data: `delask:${id}` },
             ],
@@ -310,7 +311,7 @@ function buildHelpHtml() {
         '- Ou envoyez une photo après la publication pour l’attacher au dernier article.',
         '',
         '<b>Options rapides en début de texte :</b>',
-        '<code>#une</code> (Grand Titre), <code>#droite</code> (Colonne droite), <code>#histoire</code>, <code>#batisseurs</code>, <code>#brouillon</code>',
+        '<code>#une</code> (Grand Titre), <code>#droite</code> (Colonne droite), <code>#batisseurs</code>, <code>#histoire</code>, <code>#livres</code>, <code>#brouillon</code>',
         '',
         '<b>Commandes :</b>',
         '/debut : assembler un post très long sur plusieurs messages',

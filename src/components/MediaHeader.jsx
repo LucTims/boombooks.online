@@ -7,6 +7,7 @@ const EDITORIAL_LINKS = [
     { label: 'Accueil', to: '/', end: true },
     { label: 'Bâtisseurs', to: '/batisseurs' },
     { label: 'Histoire', to: '/histoire' },
+    { label: 'Livres', to: '/livres' },
 ];
 
 const ECOSYSTEM_LINKS = [

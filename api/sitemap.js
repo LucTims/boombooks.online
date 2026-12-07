@@ -4,6 +4,7 @@ const STATIC_URLS = [
     { path: '/', changefreq: 'daily', priority: '1.0' },
     { path: '/batisseurs', changefreq: 'daily', priority: '0.9' },
     { path: '/histoire', changefreq: 'daily', priority: '0.9' },
+    { path: '/livres', changefreq: 'daily', priority: '0.9' },
     { path: '/boutique', changefreq: 'weekly', priority: '0.85' },
     { path: '/plateformes', changefreq: 'monthly', priority: '0.75' },
     { path: '/methode-pggi', changefreq: 'weekly', priority: '0.9' },

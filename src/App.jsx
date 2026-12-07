@@ -155,6 +155,10 @@ const PAGE_META = {
         title: 'Histoire · BoomBooks',
         desc: 'Empires économiques, institutions financières africaines et grandes leçons de richesse à travers l’histoire.',
     },
+    '/livres': {
+        title: 'Livres & Résumés · BoomBooks',
+        desc: 'Résumés et leçons essentielles des livres incontournables sur la finance personnelle, la discipline et la réussite selon BoomBooks.',
+    },
     '/boutique': {
         title: 'Boutique & Services · BoomBooks',
         desc: 'Découvrez nos livres phares, le Guide complet BRVM, la formation vidéo et Le Cabinet BoomBooks, avec accès direct vers boombooks.shop.',
@@ -242,6 +246,7 @@ export default function App() {
                                 <Route path="/" element={<MediaHome />} />
                                 <Route path="/batisseurs" element={<CategoryPage category="batisseurs" />} />
                                 <Route path="/histoire" element={<CategoryPage category="histoire" />} />
+                                <Route path="/livres" element={<CategoryPage category="livres" />} />
                                 <Route path="/article/:slug" element={<ArticlePage />} />
                                 <Route path="/boutique" element={<Boutique />} />
                                 <Route path="/plateformes" element={<Plateformes />} />

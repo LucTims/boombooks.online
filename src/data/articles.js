@@ -19,6 +19,13 @@ export const CATEGORIES = {
         description:
             'Empires économiques, parcours hors norme et récits tirés des grandes fortunes et institutions financières.',
     },
+    livres: {
+        slug: 'livres',
+        name: 'Livres',
+        eyebrow: 'RUBRIQUE · LIVRES',
+        description:
+            'Résumés et leçons clés des meilleurs livres sur la réussite financière, la discipline, l’entrepreneuriat et la maîtrise de soi.',
+    },
 };
 
 export const ARTICLES = [];

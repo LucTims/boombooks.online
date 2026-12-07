@@ -24,6 +24,7 @@ export default function MediaFooter() {
                             <li><Link to="/">Accueil</Link></li>
                             <li><Link to="/batisseurs">Bâtisseurs</Link></li>
                             <li><Link to="/histoire">Histoire</Link></li>
+                            <li><Link to="/livres">Livres</Link></li>
                         </ul>
                     </div>
 
