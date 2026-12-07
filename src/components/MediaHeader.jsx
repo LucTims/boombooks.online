@@ -15,11 +15,59 @@ const ECOSYSTEM_LINKS = [
     { label: 'Test PGGI', to: '/methode-pggi' },
 ];
 
+const SNOWFLAKES = [
+    { left: '3%', size: 12, dur: 6.2, delay: 0 },
+    { left: '11%', size: 10, dur: 7.4, delay: 1.3 },
+    { left: '19%', size: 14, dur: 5.9, delay: 2.4 },
+    { left: '28%', size: 11, dur: 7.8, delay: 0.7 },
+    { left: '37%', size: 13, dur: 6.5, delay: 2.9 },
+    { left: '46%', size: 10, dur: 7.1, delay: 1.6 },
+    { left: '55%', size: 14, dur: 6.0, delay: 0.3 },
+    { left: '64%', size: 11, dur: 7.6, delay: 2.1 },
+    { left: '73%', size: 13, dur: 6.4, delay: 1.0 },
+    { left: '82%', size: 10, dur: 7.2, delay: 2.7 },
+    { left: '90%', size: 13, dur: 6.1, delay: 0.5 },
+    { left: '96%', size: 11, dur: 7.5, delay: 1.8 },
+];
+
+function isFestiveSeason() {
+    const now = new Date();
+    const month = now.getMonth(); // 11 = décembre, 0 = janvier
+    const day = now.getDate();
+    return month === 11 || (month === 0 && day <= 2);
+}
+
+function SantaHatBadge() {
+    return (
+        <svg
+            className="bbm-santa-hat"
+            viewBox="0 0 40 32"
+            fill="none"
+            aria-hidden="true"
+        >
+            <path
+                d="M7 24C8.5 11.5 17 5 29 6.5C32.5 7 35 10.5 34.5 13.5C31.5 11.8 27 12.2 24.5 15C23 16.8 23.5 21 24 24H7Z"
+                fill="#D90429"
+            />
+            <path
+                d="M11 22C12.5 13.5 19 8.8 28 9.2"
+                stroke="#FF6B81"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                opacity="0.55"
+            />
+            <rect x="4" y="21.5" width="23" height="6.2" rx="3.1" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1" />
+            <circle cx="34.2" cy="14.2" r="3.6" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1" />
+        </svg>
+    );
+}
+
 export default function MediaHeader() {
     const { user } = useAuth();
     const { articles } = usePublishedArticles();
     const [searchOpen, setSearchOpen] = useState(false);
     const [query, setQuery] = useState('');
+    const festiveActive = isFestiveSeason();
     const inputRef = useRef(null);
     const navigate = useNavigate();
 
@@ -68,12 +116,34 @@ export default function MediaHeader() {
     };
 
     return (
-        <header className="bbm-header">
+        <header className={`bbm-header${festiveActive ? ' bbm-header--festive' : ''}`}>
+            {festiveActive && (
+                <div className="bbm-header-snow" aria-hidden="true">
+                    {SNOWFLAKES.map((f, idx) => (
+                        <span
+                            key={idx}
+                            className="bbm-snowflake"
+                            style={{
+                                left: f.left,
+                                fontSize: `${f.size}px`,
+                                animationDuration: `${f.dur}s`,
+                                animationDelay: `${f.delay}s`,
+                            }}
+                        >
+                            ❄
+                        </span>
+                    ))}
+                </div>
+            )}
+
             {/* Rangée 1 : Logo BoomBooks à gauche — Loupe, Test PGGI & Compte à droite */}
             <div className="bbm-container">
                 <div className="bbm-header-top">
                     <Link to="/" className="bbm-logo" aria-label="BoomBooks, Accueil">
-                        BoomBooks
+                        <span className="bbm-logo-mark">
+                            {festiveActive && <SantaHatBadge />}
+                            BoomBooks
+                        </span>
                     </Link>
 
                     <div className="bbm-header-right">

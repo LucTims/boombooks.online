@@ -1799,3 +1799,67 @@
         width: 100%;
     }
 }
+
+/* ========== TOUCHES FESTIVES ÉDITION DÉCEMBRE (HEADER UNIQUEMENT) ========== */
+.bbm-header--festive {
+    overflow: visible;
+}
+
+.bbm-logo-mark {
+    position: relative;
+    display: inline-block;
+}
+
+.bbm-santa-hat {
+    position: absolute;
+    width: 0.62em;
+    height: 0.50em;
+    top: -0.24em;
+    left: -0.15em;
+    transform: rotate(-16deg);
+    pointer-events: none;
+    filter: drop-shadow(0 1px 2px rgba(17, 17, 17, 0.18));
+}
+
+/* Neige bleu ciel limitée strictement à la bande d'en-tête */
+.bbm-header-snow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.bbm-snowflake {
+    position: absolute;
+    top: -18px;
+    color: #38BDF8;
+    text-shadow: 0 0 4px rgba(56, 189, 248, 0.35);
+    user-select: none;
+    animation-name: bbmHeaderSnowFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes bbmHeaderSnowFall {
+    0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 0;
+    }
+    15% {
+        opacity: 0.88;
+    }
+    85% {
+        opacity: 0.68;
+    }
+    100% {
+        transform: translate3d(16px, 130px, 0) rotate(120deg);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bbm-header-snow {
+        display: none;
+    }
+}
