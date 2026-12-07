@@ -692,20 +692,28 @@ export default function AdminPggi() {
                             )}
 
                             {/* Réponses aux 7 questions */}
-                            {selectedTest.answers && selectedTest.answers.length > 0 && (
+                            {Array.isArray(selectedTest.answers) && selectedTest.answers.length > 0 && (
                                 <div>
                                     <p style={{ fontSize: 13, fontWeight: 700, margin: '0 0 10px 0', color: '#334155' }}>Réponses aux questions :</p>
                                     <div className="admin-answers-list">
-                                        {selectedTest.answers.map((chosenStage, idx) => {
-                                            const q = QUESTIONS[idx];
+                                        {selectedTest.answers.map((rawAnswer, idx) => {
+                                            const isObj = rawAnswer && typeof rawAnswer === 'object';
+                                            const stageKey = String(isObj ? (rawAnswer.stage || '') : (rawAnswer || '')).toLowerCase();
+                                            const qId = isObj ? rawAnswer.q : null;
+                                            const q = (qId && QUESTIONS.find((item) => item.id === qId)) || QUESTIONS[idx];
+                                            const matchedOption = q?.options?.find((opt) => opt.stage === stageKey);
+                                            const stageDisplay = STAGE_LABELS[stageKey] || (stageKey ? stageKey.toUpperCase() : 'Non précisée');
                                             return (
-                                                <div key={idx} className="admin-answer-item">
+                                                <div key={qId || idx} className="admin-answer-item">
                                                     <div className="admin-answer-q">Q{idx + 1} : {q?.q || `Question ${idx + 1}`}</div>
                                                     <div className="admin-answer-a">
-                                                        <span className="material-symbols-outlined" style={{ fontSize: 16, color: STAGE_COLORS[chosenStage] || '#64748b' }}>
+                                                        <span className="material-symbols-outlined" style={{ fontSize: 16, color: STAGE_COLORS[stageKey] || '#64748b' }}>
                                                             arrow_right
                                                         </span>
-                                                        Réponse orientée vers : <strong>{STAGE_LABELS[chosenStage] || chosenStage?.toUpperCase()}</strong>
+                                                        <span>
+                                                            {matchedOption?.label ? `${matchedOption.label} ` : 'Réponse orientée vers : '}
+                                                            <strong style={{ color: STAGE_COLORS[stageKey] || '#0f172a' }}>({stageDisplay})</strong>
+                                                        </span>
                                                     </div>
                                                 </div>
                                             );
