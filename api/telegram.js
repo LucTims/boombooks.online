@@ -11,8 +11,9 @@ import { getSupabaseAdmin } from '../lib/mcp/supabaseAdmin.js';
 import { reviseFacebookPostForWeb } from '../lib/editorial/aiReviser.js';
 import { slugify } from '../src/lib/facebookPostCleaner.js';
 
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 Mo
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 Mo
 const PENDING_IMAGE_TTL_MS = 30 * 60 * 1000; // 30 minutes
+const ALLOWED_DOC_IMAGE_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
 
 const PLACEMENT_LABELS = {
     hero: 'Grand Titre (Une)',
@@ -168,6 +169,7 @@ async function getChatState(supabase, chatId) {
     const fresh = {
         chat_id: key,
         last_update_id: 0,
+        processed_update_ids: [],
         pending_image_url: '',
         pending_image_at: null,
         collecting_chunks: false,
@@ -207,12 +209,33 @@ async function ensureUniqueSlug(supabase, desiredSlug) {
     return `${base}-${Date.now().toString(36)}`;
 }
 
-async function downloadAndUploadTelegramPhoto(supabase, photoSizes, nameHint = 'article') {
-    if (!Array.isArray(photoSizes) || photoSizes.length === 0) return '';
-    const sorted = [...photoSizes].sort((a, b) => (b.file_size || 0) - (a.file_size || 0));
-    const chosen = sorted.find((p) => !p.file_size || p.file_size <= MAX_IMAGE_BYTES) || sorted[sorted.length - 1];
+function isImageDocument(doc) {
+    if (!doc || !doc.file_id) return false;
+    const mime = String(doc.mime_type || '').toLowerCase();
+    if (ALLOWED_DOC_IMAGE_MIMES.has(mime)) return true;
+    const name = String(doc.file_name || '').toLowerCase();
+    return /\.(jpe?g|png|webp)$/.test(name);
+}
 
-    const fileInfo = await tgApi('getFile', { file_id: chosen.file_id });
+async function downloadAndUploadTelegramImage(supabase, message, nameHint = 'article') {
+    let fileId = null;
+    let fallbackMime = '';
+
+    if (Array.isArray(message.photo) && message.photo.length > 0) {
+        const sorted = [...message.photo].sort((a, b) => (b.file_size || 0) - (a.file_size || 0));
+        const chosen = sorted.find((p) => !p.file_size || p.file_size <= MAX_IMAGE_BYTES) || sorted[sorted.length - 1];
+        fileId = chosen?.file_id || null;
+    } else if (isImageDocument(message.document)) {
+        if (message.document.file_size && message.document.file_size > MAX_IMAGE_BYTES) {
+            throw new Error('Image trop lourde (max 5 Mo). Envoyez-la en tant que Photo compressée Telegram.');
+        }
+        fileId = message.document.file_id;
+        fallbackMime = String(message.document.mime_type || '').toLowerCase();
+    }
+
+    if (!fileId) return '';
+
+    const fileInfo = await tgApi('getFile', { file_id: fileId });
     if (!fileInfo?.file_path) throw new Error('Chemin fichier Telegram introuvable.');
 
     const token = getTelegramBotToken();
@@ -223,12 +246,12 @@ async function downloadAndUploadTelegramPhoto(supabase, photoSizes, nameHint = '
     const arrayBuf = await resp.arrayBuffer();
     const buffer = Buffer.from(arrayBuf);
     if (buffer.length > MAX_IMAGE_BYTES) {
-        throw new Error('Image trop lourde (max 2 Mo).');
+        throw new Error('Image trop lourde (max 5 Mo).');
     }
 
     const lowerPath = String(fileInfo.file_path).toLowerCase();
-    const isPng = lowerPath.endsWith('.png');
-    const isWebp = lowerPath.endsWith('.webp');
+    const isPng = lowerPath.endsWith('.png') || fallbackMime === 'image/png';
+    const isWebp = lowerPath.endsWith('.webp') || fallbackMime === 'image/webp';
     const ext = isWebp ? 'webp' : isPng ? 'png' : 'jpg';
     const contentType = isWebp ? 'image/webp' : isPng ? 'image/png' : 'image/jpeg';
 
@@ -333,12 +356,18 @@ async function publishFromRawText(supabase, chatId, state, rawText, directImageU
     try {
         const revised = await reviseFacebookPostForWeb(rawText);
 
+        // Relire l'état frais APRÈS la révision IA : si une photo a été transférée en parallèle
+        // pendant les 3 à 5 secondes de traitement IA, elle sera récupérée et attachée automatiquement !
+        const freshState = await getChatState(supabase, chatId);
+        const pendingImgUrl = freshState.pending_image_url || state.pending_image_url || '';
+        const pendingImgAt = freshState.pending_image_at || state.pending_image_at || null;
+
         let imageUrl = directImageUrl;
         let usedPendingImage = false;
-        if (!imageUrl && state.pending_image_url && state.pending_image_at) {
-            const ageMs = Date.now() - new Date(state.pending_image_at).getTime();
+        if (!imageUrl && pendingImgUrl && pendingImgAt) {
+            const ageMs = Date.now() - new Date(pendingImgAt).getTime();
             if (ageMs >= 0 && ageMs <= PENDING_IMAGE_TTL_MS) {
-                imageUrl = state.pending_image_url;
+                imageUrl = pendingImgUrl;
                 usedPendingImage = true;
             }
         }
@@ -410,18 +439,35 @@ async function handleCallbackQuery(supabase, cb) {
 
     if (data === 'attach_last') {
         const state = await getChatState(supabase, chatId);
-        if (!state.pending_image_url || !state.last_article_id) {
-            return answerCallback(cb.id, 'Aucune image en attente ou aucun article récent.', true);
+        if (!state.pending_image_url) {
+            return answerCallback(cb.id, 'Aucune image en attente.', true);
+        }
+        let targetId = state.last_article_id;
+        if (!targetId) {
+            const { data: latest } = await supabase
+                .from('media_articles')
+                .select('id')
+                .order('created_at', { ascending: false })
+                .limit(1)
+                .maybeSingle();
+            targetId = latest?.id || null;
+        }
+        if (!targetId) {
+            return answerCallback(cb.id, 'Aucun article trouvé sur le site.', true);
         }
         const { data: updated, error } = await supabase
             .from('media_articles')
             .update({ image_url: state.pending_image_url, updated_at: new Date().toISOString() })
-            .eq('id', state.last_article_id)
+            .eq('id', targetId)
             .select('*')
             .single();
         if (error) return answerCallback(cb.id, `Erreur : ${error.message}`, true);
 
-        await updateChatState(supabase, chatId, { pending_image_url: '', pending_image_at: null });
+        await updateChatState(supabase, chatId, {
+            pending_image_url: '',
+            pending_image_at: null,
+            last_article_id: updated.id,
+        });
         await answerCallback(cb.id, 'Image attachée au dernier article !');
         await editMessageText(chatId, messageId, buildArticleCardHtml(updated), {
             reply_markup: buildArticleKeyboard(updated),
@@ -528,7 +574,7 @@ async function handleIncomingMessage(supabase, message, updateId) {
     const text = String(message.text || '').trim();
     const cmd = text.split(/\s+/)[0].replace(/@[a-z0-9_]+$/i, '').toLowerCase();
     const caption = String(message.caption || '').trim();
-    const hasPhoto = Array.isArray(message.photo) && message.photo.length > 0;
+    const hasPhoto = (Array.isArray(message.photo) && message.photo.length > 0) || isImageDocument(message.document);
 
     // Commande /id autorisée si TELEGRAM_ADMIN_CHAT_ID n'est pas encore configuré ou si admin
     if (cmd === '/id') {
@@ -554,13 +600,19 @@ async function handleIncomingMessage(supabase, message, updateId) {
         return;
     }
 
-    // Déduplication si Telegram relance le même update_id
+    // Déduplication par liste d'update_id exacts (ne supprime JAMAIS un message parallèle photo+texte arrivé dans le désordre)
     const state = await getChatState(supabase, chatId);
-    if (updateId && Number(state.last_update_id) >= Number(updateId)) {
-        return;
-    }
     if (updateId) {
-        await updateChatState(supabase, chatId, { last_update_id: Number(updateId) });
+        const numericId = Number(updateId);
+        const seenIds = Array.isArray(state.processed_update_ids) ? state.processed_update_ids.map(Number) : [];
+        if (seenIds.includes(numericId)) {
+            return;
+        }
+        const nextSeen = [...seenIds, numericId].slice(-40);
+        await updateChatState(supabase, chatId, {
+            last_update_id: Math.max(Number(state.last_update_id || 0), numericId),
+            processed_update_ids: nextSeen,
+        });
     }
 
     if (cmd === '/annuler' || cmd === '/cancel') {
@@ -694,12 +746,12 @@ async function handleIncomingMessage(supabase, message, updateId) {
         return;
     }
 
-    // Cas 1 : Message contenant une PHOTO
+    // Cas 1 : Message contenant une PHOTO (compressée ou fichier image PNG/JPG/WebP)
     if (hasPhoto) {
         await sendTyping(chatId);
         let uploadedUrl;
         try {
-            uploadedUrl = await downloadAndUploadTelegramPhoto(supabase, message.photo, caption.slice(0, 40) || 'couverture');
+            uploadedUrl = await downloadAndUploadTelegramImage(supabase, message, caption.slice(0, 40) || 'couverture');
         } catch (err) {
             await sendMessage(chatId, `Impossible d’enregistrer l’image : ${escapeHtml(err?.message || String(err))}`);
             return;
@@ -710,31 +762,38 @@ async function handleIncomingMessage(supabase, message, updateId) {
             return;
         }
 
-        // Si le texte vient d'être transféré juste avant la photo (moins de 90 s) et que le dernier article n'a pas encore d'image,
-        // on attache automatiquement cette photo sans demander de clic supplémentaire !
-        if (!state.collecting_chunks && state.last_article_id) {
-            const { data: recentArt } = await supabase
+        // Si un article sans image vient tout juste d'être publié (dans les 120 dernières secondes),
+        // on lui attache automatiquement cette photo sans demander de clic supplémentaire !
+        if (!state.collecting_chunks) {
+            const cutoffIso = new Date(Date.now() - 120_000).toISOString();
+            const { data: recentNoImg } = await supabase
                 .from('media_articles')
                 .select('*')
-                .eq('id', state.last_article_id)
+                .eq('image_url', '')
+                .gte('created_at', cutoffIso)
+                .order('created_at', { ascending: false })
+                .limit(1)
                 .maybeSingle();
-            if (recentArt && !recentArt.image_url) {
-                const ageSec = (Date.now() - new Date(recentArt.created_at || recentArt.published_at).getTime()) / 1000;
-                if (ageSec >= 0 && ageSec <= 90) {
-                    const { data: updated, error: updErr } = await supabase
-                        .from('media_articles')
-                        .update({ image_url: uploadedUrl, updated_at: new Date().toISOString() })
-                        .eq('id', recentArt.id)
-                        .select('*')
-                        .single();
-                    if (!updErr && updated) {
-                        await sendMessage(
-                            chatId,
-                            `<b>Image de couverture attachée automatiquement !</b>\n\n${buildArticleCardHtml(updated)}`,
-                            { reply_markup: buildArticleKeyboard(updated) }
-                        );
-                        return;
-                    }
+
+            if (recentNoImg) {
+                const { data: updated, error: updErr } = await supabase
+                    .from('media_articles')
+                    .update({ image_url: uploadedUrl, updated_at: new Date().toISOString() })
+                    .eq('id', recentNoImg.id)
+                    .select('*')
+                    .single();
+                if (!updErr && updated) {
+                    await updateChatState(supabase, chatId, {
+                        last_article_id: updated.id,
+                        pending_image_url: '',
+                        pending_image_at: null,
+                    });
+                    await sendMessage(
+                        chatId,
+                        `<b>Image de couverture attachée automatiquement !</b>\n\n${buildArticleCardHtml(updated)}`,
+                        { reply_markup: buildArticleKeyboard(updated) }
+                    );
+                    return;
                 }
             }
         }
@@ -744,18 +803,18 @@ async function handleIncomingMessage(supabase, message, updateId) {
             pending_image_at: new Date().toISOString(),
         });
 
-        const keyboard = state.last_article_id
-            ? {
-                  inline_keyboard: [[{ text: 'Attacher cette image au dernier article', callback_data: 'attach_last' }]],
-              }
-            : undefined;
-
         await sendMessage(
             chatId,
             state.collecting_chunks
                 ? '<b>Image enregistrée pour ce post.</b>\nContinuez à envoyer votre texte, puis envoyez /publier.'
                 : '<b>Image de couverture enregistrée (valide 30 min).</b>\nEnvoyez maintenant votre texte Facebook pour publier l’article avec cette photo, ou cliquez ci-dessous pour l’attacher au dernier article.',
-            keyboard ? { reply_markup: keyboard } : {}
+            state.collecting_chunks
+                ? {}
+                : {
+                      reply_markup: {
+                          inline_keyboard: [[{ text: 'Attacher cette image au dernier article', callback_data: 'attach_last' }]],
+                      },
+                  }
         );
         return;
     }
