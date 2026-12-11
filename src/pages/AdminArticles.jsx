@@ -57,6 +57,7 @@ export default function AdminArticles({ initialView = 'list' }) {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [revisingAi, setRevisingAi] = useState(false);
+    const [syncingFb, setSyncingFb] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [uploadNote, setUploadNote] = useState('');
     const [rawFacebookPost, setRawFacebookPost] = useState('');
@@ -360,6 +361,46 @@ export default function AdminArticles({ initialView = 'list' }) {
         }
     };
 
+    const handleSyncFacebookNow = async () => {
+        setSyncingFb(true);
+        setFeedback(null);
+        try {
+            const { data: sessionData } = await supabase.auth.getSession();
+            const accessToken = sessionData?.session?.access_token;
+            if (!accessToken) {
+                throw new Error('Session administrateur expirée. Reconnectez-vous.');
+            }
+            const resp = await fetch('/api/sync-facebook', {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                },
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                throw new Error(data.message || data.error || `Erreur serveur (${resp.status})`);
+            }
+            const pubCount = Array.isArray(data.published) ? data.published.length : 0;
+            const skipCount = Array.isArray(data.skipped) ? data.skipped.length : 0;
+            if (pubCount > 0) {
+                invalidateArticlesCache();
+                await loadArticles();
+            }
+            setFeedback({
+                type: 'success',
+                text:
+                    pubCount > 0
+                        ? `Sync Facebook terminée : ${pubCount} nouvel article publié automatiquement (${skipCount} post(s) ignoré(s) : vidéos, carrousels ou courts).`
+                        : `Sync Facebook terminée : aucun nouvel article long à publier (${skipCount} ignoré(s), ${data.already_processed || 0} déjà traité(s)).`,
+                slug: pubCount === 1 ? data.published[0]?.slug : null,
+            });
+        } catch (err) {
+            setFeedback({ type: 'error', text: err.message || 'Impossible de synchroniser Facebook.' });
+        } finally {
+            setSyncingFb(false);
+        }
+    };
+
     const handleDelete = async (row) => {
         const ok = window.confirm(`Supprimer définitivement l’article « ${row.title} » ?`);
         if (!ok) return;
@@ -399,6 +440,16 @@ export default function AdminArticles({ initialView = 'list' }) {
                         <Link to="/" className="adm-art-btn adm-art-btn--ghost">
                             Voir le site
                         </Link>
+                        {view !== 'editor' && (
+                            <button
+                                type="button"
+                                className="adm-art-btn adm-art-btn--ghost"
+                                onClick={handleSyncFacebookNow}
+                                disabled={syncingFb}
+                            >
+                                {syncingFb ? 'Sync Facebook...' : 'Sync Facebook'}
+                            </button>
+                        )}
                         {view !== 'editor' && (
                             <button type="button" className="adm-art-btn adm-art-btn--blue" onClick={openNewEditor}>
                                 + Nouvel article
