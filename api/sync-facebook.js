@@ -5,7 +5,10 @@ import {
     BASE_URL,
 } from '../lib/mcp/auth.js';
 import { getSupabaseAdmin } from '../lib/mcp/supabaseAdmin.js';
-import { evaluateFacebookPost } from '../lib/editorial/facebookFilter.js';
+import {
+    evaluateFacebookPost,
+    findExistingDuplicateArticle,
+} from '../lib/editorial/facebookFilter.js';
 import { reviseFacebookPostForWeb } from '../lib/editorial/aiReviser.js';
 import { slugify } from '../src/lib/facebookPostCleaner.js';
 
@@ -30,7 +33,7 @@ function safeEqual(a, b) {
  * Autorise :
  * 1) Vercel Cron (`Authorization: Bearer <CRON_SECRET>`)
  * 2) Clé maître MCP (`Authorization: Bearer <BOOMBOOKS_MCP_TOKEN>` ou `X-API-Key`)
- * 3) Session administrateur Supabase (bouton "Sync Facebook" dans /admin/articles)
+ * 3) Session administrateur Supabase (interface /admin/articles)
  */
 async function authorizeSyncRequest(req) {
     const authHeader = String(req.headers?.authorization || req.headers?.Authorization || '');
@@ -199,28 +202,48 @@ async function notifyTelegramPublished(article, aiNote) {
     }
 }
 
-async function fetchFacebookPagePosts(pageId, pageToken, limit = 15) {
+/**
+ * Récupère jusqu'à `targetLimit` publications récentes (jusqu'à 50) depuis la Page Facebook
+ * via la Meta Graph API en suivant la pagination (`paging.next`).
+ */
+async function fetchFacebookPagePosts(pageId, pageToken, targetLimit = 50) {
     const fields = [
         'id',
         'message',
         'created_time',
         'permalink_url',
         'status_type',
+        'full_picture',
         'attachments{media_type,type,media{image{src}},subattachments{media_type,type}}',
     ].join(',');
 
-    const url = new URL(`https://graph.facebook.com/${GRAPH_API_VERSION}/${encodeURIComponent(pageId)}/posts`);
-    url.searchParams.set('fields', fields);
-    url.searchParams.set('limit', String(limit));
-    url.searchParams.set('access_token', pageToken);
+    const firstUrl = new URL(`https://graph.facebook.com/${GRAPH_API_VERSION}/${encodeURIComponent(pageId)}/posts`);
+    firstUrl.searchParams.set('fields', fields);
+    firstUrl.searchParams.set('limit', String(Math.min(targetLimit, 25)));
+    firstUrl.searchParams.set('access_token', pageToken);
 
-    const resp = await fetch(url.toString());
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok || data.error) {
-        const msg = data?.error?.message || `HTTP ${resp.status}`;
-        throw new Error(`Facebook Graph API erreur : ${msg}`);
+    const collected = [];
+    let nextUrl = firstUrl.toString();
+    let pagesFetched = 0;
+
+    while (nextUrl && collected.length < targetLimit && pagesFetched < 4) {
+        pagesFetched += 1;
+        const resp = await fetch(nextUrl);
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || data.error) {
+            const msg = data?.error?.message || `HTTP ${resp.status}`;
+            throw new Error(`Facebook Graph API erreur : ${msg}`);
+        }
+        const batch = Array.isArray(data.data) ? data.data : [];
+        for (const item of batch) {
+            if (collected.length < targetLimit) {
+                collected.push(item);
+            }
+        }
+        nextUrl = batch.length > 0 ? (data?.paging?.next || null) : null;
     }
-    return Array.isArray(data.data) ? data.data : [];
+
+    return collected;
 }
 
 async function recordSyncDecision(supabase, row) {
@@ -247,57 +270,78 @@ export default async function handler(req, res) {
         return res.status(auth.status).json({ error: auth.error });
     }
 
-    const pageId = String(process.env.FACEBOOK_PAGE_ID || '').trim();
+    // Avec un Page Access Token, "me" cible automatiquement la Page Facebook (ex. BoomBooksLivres)
+    const pageId = String(process.env.FACEBOOK_PAGE_ID || 'me').trim() || 'me';
     const pageToken = String(process.env.FACEBOOK_PAGE_ACCESS_TOKEN || '').trim();
-    if (!pageId || !pageToken) {
+    if (!pageToken) {
         return res.status(503).json({
             error: 'facebook_not_configured',
             message:
-                'Ajoutez FACEBOOK_PAGE_ID et FACEBOOK_PAGE_ACCESS_TOKEN dans Vercel (Settings > Environment Variables) pour activer la synchronisation automatique Facebook.',
+                'Ajoutez FACEBOOK_PAGE_ACCESS_TOKEN (et optionnellement FACEBOOK_PAGE_ID) dans Vercel -> Settings -> Environment Variables pour connecter la Page Facebook BoomBooksLivres.',
         });
     }
 
+    const mode = String(req.query?.mode || 'cron').toLowerCase() === 'backfill' ? 'backfill' : 'cron';
     const dryRun = String(req.query?.dryRun || '') === '1' || String(req.query?.dryRun || '') === 'true';
-    const lookbackDays = Math.min(Math.max(Number(req.query?.days || process.env.FB_SYNC_LOOKBACK_DAYS || 4), 1), 30);
-    const maxPerRun = Math.min(Math.max(Number(req.query?.max || process.env.FB_SYNC_MAX_PER_RUN || 3), 1), 6);
+    const fetchLimit = mode === 'backfill'
+        ? Math.min(Math.max(Number(req.query?.limit || 50), 1), 50)
+        : Math.min(Math.max(Number(req.query?.limit || 20), 1), 50);
+
+    // En mode backfill (import des 50 derniers posts), on ne limite pas par date
+    const lookbackDays = mode === 'backfill'
+        ? null
+        : Math.min(Math.max(Number(req.query?.days || process.env.FB_SYNC_LOOKBACK_DAYS || 4), 1), 365);
+
+    // Max d'articles révisés par IA et publiés par appel pour rester largement sous les 60 s Vercel
+    const maxPerRun = Math.min(
+        Math.max(Number(req.query?.max || (mode === 'backfill' ? 4 : process.env.FB_SYNC_MAX_PER_RUN || 3)), 1),
+        5
+    );
+    const shouldNotifyTelegram = mode === 'cron' || String(req.query?.notify || '') === '1';
+
     const defaultPlacement = ['hero', 'side', 'grid'].includes(process.env.FB_SYNC_DEFAULT_PLACEMENT)
         ? process.env.FB_SYNC_DEFAULT_PLACEMENT
         : 'grid';
 
     try {
         const supabase = getSupabaseAdmin();
-        const rawPosts = await fetchFacebookPagePosts(pageId, pageToken, 15);
+        const rawPosts = await fetchFacebookPagePosts(pageId, pageToken, fetchLimit);
 
-        const cutoffMs = Date.now() - lookbackDays * 24 * 60 * 60 * 1000;
-        const recentPosts = rawPosts
+        const cutoffMs = lookbackDays ? Date.now() - lookbackDays * 24 * 60 * 60 * 1000 : null;
+        const candidatePosts = rawPosts
             .filter((p) => {
+                if (!cutoffMs) return true;
                 const ts = Date.parse(p.created_time || '');
                 return Number.isNaN(ts) || ts >= cutoffMs;
             })
-            .reverse(); // du plus ancien au plus récent pour garder l'ordre naturel sur le site
+            .reverse(); // du plus ancien au plus récent
 
-        const postIds = recentPosts.map((p) => p.id).filter(Boolean);
-        let alreadySyncedSet = new Set();
-        if (postIds.length > 0) {
-            const { data: existingSync } = await supabase
-                .from('facebook_synced_posts')
-                .select('fb_post_id')
-                .in('fb_post_id', postIds);
-            alreadySyncedSet = new Set((existingSync || []).map((r) => r.fb_post_id));
-        }
+        const postIds = candidatePosts.map((p) => p.id).filter(Boolean);
+        const [existingSyncRes, existingArticlesRes] = await Promise.all([
+            postIds.length > 0
+                ? supabase.from('facebook_synced_posts').select('fb_post_id').in('fb_post_id', postIds)
+                : Promise.resolve({ data: [] }),
+            supabase.from('media_articles').select('id,slug,title').limit(500),
+        ]);
+
+        const alreadySyncedSet = new Set((existingSyncRes.data || []).map((r) => r.fb_post_id));
+        const existingArticles = Array.isArray(existingArticlesRes.data) ? existingArticlesRes.data : [];
 
         const report = {
             ok: true,
+            mode,
             dry_run: dryRun,
             actor: auth.actor,
-            checked: recentPosts.length,
+            fetched_from_facebook: rawPosts.length,
+            checked: candidatePosts.length,
             already_processed: 0,
+            remaining_pending: 0,
             published: [],
             skipped: [],
             errors: [],
         };
 
-        for (const post of recentPosts) {
+        for (const post of candidatePosts) {
             if (!post?.id) continue;
             if (alreadySyncedSet.has(post.id)) {
                 report.already_processed += 1;
@@ -310,6 +354,7 @@ export default async function handler(req, res) {
             if (!evaluation.eligible) {
                 report.skipped.push({
                     fb_post_id: post.id,
+                    created_time: post.created_time || null,
                     decision: evaluation.decision,
                     reason: evaluation.reason,
                     stats: evaluation.stats || null,
@@ -330,46 +375,40 @@ export default async function handler(req, res) {
                 continue;
             }
 
-            // Éviter de republier un article déjà mis en ligne manuellement (même slug exact)
-            const baseSlug = evaluation.cleaned?.slug || '';
-            if (baseSlug) {
-                const { data: dupArticle } = await supabase
-                    .from('media_articles')
-                    .select('id,slug,title')
-                    .eq('slug', baseSlug)
-                    .limit(1)
-                    .maybeSingle();
-                if (dupArticle) {
-                    const reason = `Déjà publié sur le site (slug existant : ${dupArticle.slug}).`;
-                    report.skipped.push({
+            // Anti-doublon intelligent (slug exact ou forte similarité de titre avec les articles déjà sur le site)
+            const dupArticle = findExistingDuplicateArticle(
+                evaluation.cleaned.title,
+                evaluation.cleaned.slug,
+                existingArticles
+            );
+            if (dupArticle) {
+                const reason = `Déjà publié sur le site (${dupArticle.title}).`;
+                report.skipped.push({
+                    fb_post_id: post.id,
+                    created_time: post.created_time || null,
+                    decision: 'skipped_duplicate',
+                    reason,
+                    excerpt: rawExcerpt,
+                });
+                if (!dryRun) {
+                    await recordSyncDecision(supabase, {
                         fb_post_id: post.id,
+                        fb_created_time: post.created_time || null,
+                        fb_permalink: post.permalink_url || '',
+                        post_type: evaluation.postType || '',
                         decision: 'skipped_duplicate',
                         reason,
-                        excerpt: rawExcerpt,
+                        article_id: dupArticle.id,
+                        raw_excerpt: rawExcerpt,
                     });
-                    if (!dryRun) {
-                        await recordSyncDecision(supabase, {
-                            fb_post_id: post.id,
-                            fb_created_time: post.created_time || null,
-                            fb_permalink: post.permalink_url || '',
-                            post_type: evaluation.postType || '',
-                            decision: 'skipped_duplicate',
-                            reason,
-                            article_id: dupArticle.id,
-                            raw_excerpt: rawExcerpt,
-                        });
-                    }
-                    continue;
                 }
-            }
-
-            if (report.published.length >= maxPerRun) {
                 continue;
             }
 
             if (dryRun) {
                 report.published.push({
                     fb_post_id: post.id,
+                    created_time: post.created_time || null,
                     would_publish: true,
                     detected_title: evaluation.cleaned.title,
                     detected_category: evaluation.cleaned.category,
@@ -379,13 +418,19 @@ export default async function handler(req, res) {
                 continue;
             }
 
+            // Plafond par lot pour éviter les timeouts Vercel (le client ou le prochain appel reprendra le reste)
+            if (report.published.length >= maxPerRun) {
+                report.remaining_pending += 1;
+                continue;
+            }
+
             try {
-                // Révision complète IA + filtre qualité éditorial web
                 const revised = await reviseFacebookPostForWeb(post.message, { enforceQualityGate: true });
 
                 if (!revised.shouldPublish) {
                     report.skipped.push({
                         fb_post_id: post.id,
+                        created_time: post.created_time || null,
                         decision: 'skipped_ai_filter',
                         reason: revised.skipReason,
                         excerpt: rawExcerpt,
@@ -403,11 +448,16 @@ export default async function handler(req, res) {
                     continue;
                 }
 
-                // Vérifier une seconde fois le slug final généré par l'IA
                 const finalSlug = await ensureUniqueSlug(supabase, revised.slug || revised.title);
                 const hostedImageUrl = await rehostFacebookImage(supabase, evaluation.imageUrl, finalSlug);
 
                 const nowIso = new Date().toISOString();
+                // En mode backfill, on conserve la date d'origine du post Facebook pour respecter l'ordre chronologique du site
+                const originalTs = post.created_time && !Number.isNaN(Date.parse(post.created_time))
+                    ? new Date(post.created_time).toISOString()
+                    : nowIso;
+                const publishedAt = mode === 'backfill' ? originalTs : nowIso;
+
                 const payload = {
                     title: revised.title,
                     slug: finalSlug,
@@ -425,7 +475,7 @@ export default async function handler(req, res) {
                     cta_text: '',
                     cta_button_label: '',
                     cta_button_url: '',
-                    published_at: nowIso,
+                    published_at: publishedAt,
                     updated_at: nowIso,
                 };
 
@@ -435,6 +485,8 @@ export default async function handler(req, res) {
                     .select('*')
                     .single();
                 if (insertErr) throw new Error(insertErr.message);
+
+                existingArticles.push({ id: article.id, slug: article.slug, title: article.title });
 
                 await recordSyncDecision(supabase, {
                     fb_post_id: post.id,
@@ -447,7 +499,9 @@ export default async function handler(req, res) {
                     raw_excerpt: rawExcerpt,
                 });
 
-                await notifyTelegramPublished(article, revised.aiNote);
+                if (shouldNotifyTelegram) {
+                    await notifyTelegramPublished(article, revised.aiNote);
+                }
 
                 report.published.push({
                     fb_post_id: post.id,
@@ -456,6 +510,7 @@ export default async function handler(req, res) {
                     title: article.title,
                     category: article.category,
                     has_image: Boolean(article.image_url),
+                    published_at: article.published_at,
                     public_url: `${BASE_URL}/article/${encodeURIComponent(article.slug)}`,
                 });
             } catch (postErr) {

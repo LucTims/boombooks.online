@@ -5,6 +5,7 @@ import { cleanFacebookPost, estimateReadTime, slugify } from '../lib/facebookPos
 import { compressImageToWebP, formatBytes } from '../lib/imageCompress';
 import { CTA_PRESETS, formatFrenchDate, invalidateArticlesCache } from '../lib/articlesStore';
 import AdminStatsPanel from '../components/AdminStatsPanel';
+import AdminFacebookSyncPanel from '../components/AdminFacebookSyncPanel';
 import './AdminArticles.css';
 
 const PLACEMENT_OPTIONS = [
@@ -68,7 +69,9 @@ export default function AdminArticles({ initialView = 'list' }) {
         document.title =
             view === 'stats'
                 ? 'Visites & Clics · Admin BoomBooks'
-                : 'Publier un article · Admin BoomBooks';
+                : view === 'facebook'
+                    ? 'Auto Facebook · Admin BoomBooks'
+                    : 'Publier un article · Admin BoomBooks';
     }, [view]);
 
     useEffect(() => {
@@ -424,12 +427,20 @@ export default function AdminArticles({ initialView = 'list' }) {
                             BoomBooks
                         </Link>
                         <nav className="adm-art-nav" aria-label="Navigation administration">
-                            <Link to="/admin/articles" className={`adm-art-nav-link ${view !== 'stats' ? 'is-active' : ''}`} onClick={() => setView('list')}>
+                            <Link to="/admin/articles" className={`adm-art-nav-link ${view !== 'stats' && view !== 'facebook' ? 'is-active' : ''}`} onClick={() => setView('list')}>
                                 Articles
                             </Link>
                             <Link to="/admin/stats" className={`adm-art-nav-link ${view === 'stats' ? 'is-active' : ''}`} onClick={() => setView('stats')}>
                                 Visites & Clics
                             </Link>
+                            <button
+                                type="button"
+                                className={`adm-art-nav-link ${view === 'facebook' ? 'is-active' : ''}`}
+                                style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
+                                onClick={() => setView('facebook')}
+                            >
+                                Auto Facebook
+                            </button>
                             <Link to="/admin" className="adm-art-nav-link">
                                 Leads PGGI
                             </Link>
@@ -473,6 +484,13 @@ export default function AdminArticles({ initialView = 'list' }) {
 
                 {view === 'stats' ? (
                     <AdminStatsPanel articles={articles} />
+                ) : view === 'facebook' ? (
+                    <AdminFacebookSyncPanel
+                        onArticlesChanged={() => {
+                            invalidateArticlesCache();
+                            loadArticles();
+                        }}
+                    />
                 ) : view === 'list' ? (
                     <>
                         <div className="adm-art-top-row">
