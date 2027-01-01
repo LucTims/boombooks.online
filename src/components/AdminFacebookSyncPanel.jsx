@@ -23,26 +23,42 @@ export default function AdminFacebookSyncPanel({ onArticlesChanged }) {
     const [progress, setProgress] = useState(null); // { batches, published, skipped, remaining, checked }
     const stopRef = useRef(false);
 
+    const fetchLogsFromDb = useCallback(async () => {
+        const { data, error } = await supabase
+            .from('facebook_synced_posts')
+            .select('fb_post_id,fb_created_time,fb_permalink,post_type,decision,reason,article_id,raw_excerpt,synced_at')
+            .order('synced_at', { ascending: false })
+            .limit(60);
+        if (error) throw error;
+        return data || [];
+    }, []);
+
     const loadLogs = useCallback(async () => {
         setLoadingLogs(true);
         try {
-            const { data, error } = await supabase
-                .from('facebook_synced_posts')
-                .select('fb_post_id,fb_created_time,fb_permalink,post_type,decision,reason,article_id,raw_excerpt,synced_at')
-                .order('synced_at', { ascending: false })
-                .limit(60);
-            if (error) throw error;
-            setLogs(data || []);
+            const rows = await fetchLogsFromDb();
+            setLogs(rows);
         } catch (err) {
             setErrorMsg(err?.message || 'Impossible de charger le journal Facebook.');
         } finally {
             setLoadingLogs(false);
         }
-    }, []);
+    }, [fetchLogsFromDb]);
 
     useEffect(() => {
-        loadLogs();
-    }, [loadLogs]);
+        let active = true;
+        fetchLogsFromDb()
+            .then((rows) => {
+                if (active) setLogs(rows);
+            })
+            .catch((err) => {
+                if (active) setErrorMsg(err?.message || 'Impossible de charger le journal Facebook.');
+            })
+            .finally(() => {
+                if (active) setLoadingLogs(false);
+            });
+        return () => { active = false; };
+    }, [fetchLogsFromDb]);
 
     const getAdminToken = async () => {
         const { data } = await supabase.auth.getSession();
